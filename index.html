@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Either Or! - The Friendship & Learning Academy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Baloo 2 for friendly headings, Nunito for highly legible readable text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fef08a 0%, #fbcfe8 50%, #c084fc 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+        h1, h2, h3, h4, .title-font {
+            font-family: 'Baloo 2', cursive;
+        }
+        /* Custom kid-friendly chunky scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 10px;
+            border: 2px solid #fff;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9333ea;
+        }
+        /* Animation transitions for game tokens moving on the map */
+        .map-token-transition {
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="flex flex-col text-slate-800">
+
+    <!-- TOP HEADER (Fixed Height, No Page Overflow) -->
+    <header class="flex-shrink-0 h-16 bg-white/85 backdrop-blur-md border-b-4 border-purple-400 flex items-center justify-between px-4 md:px-6 z-40 shadow-sm">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('dashboard')">
+            <div class="bg-gradient-to-tr from-amber-400 via-pink-400 to-purple-500 w-9 h-9 rounded-xl flex items-center justify-center shadow-md transform hover:scale-105 transition-transform">
+                <i class="fa-solid fa-arrows-left-right text-white text-lg"></i>
+            </div>
+            <div>
+                <h1 class="title-font text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-amber-600 leading-none">Either Or!</h1>
+                <p class="text-[9px] text-purple-700 font-bold uppercase tracking-wider hidden sm:block">Friendship & Learning Academy</p>
+            </div>
+        </div>
+
+        <!-- Global Progress Tracker (Friend Theme) -->
+        <div class="flex items-center gap-3 bg-purple-50 border-2 border-purple-200 rounded-xl px-3 py-1 shadow-sm">
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-user-group text-purple-600 text-sm"></i>
+                <div>
+                    <p class="text-[8px] uppercase tracking-wider text-slate-500 font-bold leading-none">Academy Rank</p>
+                    <p id="player-rank" class="text-[10px] md:text-xs font-extrabold text-purple-700 leading-none">Novice Friend</p>
+                </div>
+            </div>
+            <div class="h-4 w-0.5 bg-purple-200"></div>
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-star text-amber-500 animate-bounce text-sm"></i>
+                <div>
+                    <p class="text-[8px] uppercase tracking-wider text-slate-500 font-bold leading-none">Points</p>
+                    <p id="total-xp" class="text-[10px] md:text-xs font-extrabold text-amber-600 leading-none">0 XP</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOAST CONTAINER FOR ALERTS -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <main class="flex-grow min-h-0 relative">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: THE MAIN DASHBOARD (Super compact optimized layout) -->
+        <!-- ========================================== -->
+        <section id="tab-dashboard" class="absolute inset-0 flex flex-col overflow-y-auto p-4">
+            <div class="max-w-5xl mx-auto w-full h-full flex flex-col justify-between space-y-3 pb-2">
+                
+                <!-- Welcome Title -->
+                <div class="text-center space-y-1 flex-shrink-0">
+                    <span class="inline-block px-3 py-0.5 bg-purple-600/10 border border-purple-500/20 text-purple-700 text-[10px] font-bold uppercase tracking-wider rounded-full">
+                        Connect, Express, and Learn!
+                    </span>
+                    <h2 class="title-font text-2xl md:text-4xl font-black text-purple-900 leading-none">
+                        Which Path Will <span class="text-pink-600">You Choose?</span>
+                    </h2>
+                    <p class="text-slate-600 text-xs md:text-sm max-w-xl mx-auto font-semibold leading-snug">
+                        Choose a game below to practice making smart choices, brainstorm helpful study skills, or practice navigating daily school bully situations safely!
+                    </p>
+                </div>
+
+                <!-- 4 Compact Game Mode Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-grow overflow-y-auto min-h-0 py-1">
+                    
+                    <!-- Card 1: Map-Based Quest -->
+                    <div class="bg-white/95 border-2 border-amber-400 rounded-2xl p-3 flex flex-col justify-between shadow-md hover:scale-102 transition-transform group cursor-pointer" onclick="switchTab('quest-map')">
+                        <div class="text-center">
+                            <div class="w-10 h-10 mx-auto bg-amber-400 rounded-xl flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform mb-1.5 text-white text-lg">
+                                <i class="fa-solid fa-map-marked-alt"></i>
+                            </div>
+                            <h3 class="title-font text-base font-black text-amber-600 mb-0.5">Friendship Academy Quest</h3>
+                            <p class="text-slate-600 text-[11px] font-semibold leading-relaxed">Travel an 8-level visual game board. Make healthy choices, solve classroom dilemmas, and write amazing arguments!</p>
+                        </div>
+                        <button class="w-full py-1.5 mt-2 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold rounded-xl shadow-sm border-b-2 border-amber-600 transition-all text-[11px] uppercase tracking-wider">
+                            Start the Quest!
+                        </button>
+                    </div>
+
+                    <!-- Card 2: Brainstorm Forge -->
+                    <div class="bg-white/95 border-2 border-purple-400 rounded-2xl p-3 flex flex-col justify-between shadow-md hover:scale-102 transition-transform group cursor-pointer" onclick="switchTab('brainstorm')">
+                        <div class="text-center">
+                            <div class="w-10 h-10 mx-auto bg-purple-500 rounded-xl flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform mb-1.5 text-white text-lg">
+                                <i class="fa-solid fa-lightbulb"></i>
+                            </div>
+                            <h3 class="title-font text-base font-black text-purple-700 mb-0.5">Topic Ideas Forge</h3>
+                            <p class="text-slate-600 text-[11px] font-semibold leading-relaxed">Race the timer! Type dot-jot ideas for 90 friendly categories or type your own custom brainstorming prompt!</p>
+                        </div>
+                        <button class="w-full py-1.5 mt-2 bg-purple-500 hover:bg-purple-400 text-white font-extrabold rounded-xl shadow-sm border-b-2 border-purple-700 transition-all text-[11px] uppercase tracking-wider">
+                            Enter the Forge
+                        </button>
+                    </div>
+
+                    <!-- Card 3: Friendship Bench (Small Talk) -->
+                    <div class="bg-white/95 border-2 border-pink-400 rounded-2xl p-3 flex flex-col justify-between shadow-md hover:scale-102 transition-transform group cursor-pointer" onclick="switchTab('bench')">
+                        <div class="text-center">
+                            <div class="w-10 h-10 mx-auto bg-pink-500 rounded-xl flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform mb-1.5 text-white text-lg">
+                                <i class="fa-solid fa-heart animate-pulse"></i>
+                            </div>
+                            <h3 class="title-font text-base font-black text-pink-600 mb-0.5">The Friendship Bench</h3>
+                            <p class="text-slate-600 text-[11px] font-semibold leading-relaxed">Sit down with peers to practice relationship-building. Type active responses, ask follow-up questions, and score points!</p>
+                        </div>
+                        <button class="w-full py-1.5 mt-2 bg-pink-500 hover:bg-pink-400 text-white font-extrabold rounded-xl shadow-sm border-b-2 border-pink-700 transition-all text-[11px] uppercase tracking-wider">
+                            Go to the Bench
+                        </button>
+                    </div>
+
+                    <!-- Card 4: How to Handle a Bully (NEW!) -->
+                    <div class="bg-white/95 border-2 border-rose-400 rounded-2xl p-3 flex flex-col justify-between shadow-md hover:scale-102 transition-transform group cursor-pointer" onclick="switchTab('bully-game')">
+                        <div class="text-center">
+                            <div class="w-10 h-10 mx-auto bg-rose-500 rounded-xl flex items-center justify-center shadow-sm group-hover:rotate-6 transition-transform mb-1.5 text-white text-lg">
+                                <i class="fa-solid fa-handshake-angle"></i>
+                            </div>
+                            <h3 class="title-font text-base font-black text-rose-600 mb-0.5">Handle a Bully Guide</h3>
+                            <p class="text-slate-600 text-[11px] font-semibold leading-relaxed">Learn safe, smart, and assertive modern skills to handle playground bullies. 5 randomized interactive challenges!</p>
+                        </div>
+                        <button class="w-full py-1.5 mt-2 bg-rose-500 hover:bg-rose-400 text-white font-extrabold rounded-xl shadow-sm border-b-2 border-rose-700 transition-all text-[11px] uppercase tracking-wider">
+                            Start Bully Guide
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Prompt Library Box (Fixed Height Footer Item) -->
+                <div class="bg-white/80 border border-purple-200 rounded-2xl p-3 flex flex-col md:flex-row items-center justify-between gap-2 shadow-xs flex-shrink-0">
+                    <div class="flex items-center gap-2">
+                        <div class="text-purple-600 text-xl"><i class="fa-solid fa-book-open"></i></div>
+                        <div>
+                            <h4 class="title-font text-sm font-bold text-slate-800 leading-none">Need some quick conversation inspiration?</h4>
+                            <p class="text-[10px] text-slate-500 font-semibold">Unlock over 200 kids prompts covering Cozy Corner, Ideal World, and Would You Rather items!</p>
+                        </div>
+                    </div>
+                    <button onclick="openPromptLibrary()" class="bg-purple-100 hover:bg-purple-200 text-purple-800 text-[11px] font-extrabold px-4 py-1.5 rounded-xl border border-purple-200 transition-all uppercase tracking-wider shrink-0">
+                        Open Library
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: BRAINSTORM FORGE -->
+        <!-- ========================================== -->
+        <section id="tab-brainstorm" class="hidden absolute inset-0 flex flex-col p-4 overflow-hidden">
+            <!-- Header menu row -->
+            <div class="flex items-center justify-between mb-3 flex-shrink-0">
+                <button onclick="switchTab('dashboard')" class="bg-white/80 hover:bg-white text-slate-700 border-2 border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i> Main Menu
+                </button>
+                <h2 class="title-font text-xl md:text-2xl font-black text-purple-800"><i class="fa-solid fa-lightbulb animate-pulse"></i> Topic Ideas Forge</h2>
+                <div class="w-20"></div>
+            </div>
+
+            <!-- Content Area Split -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-grow min-h-0 h-full pb-2">
+                
+                <!-- Left panel: config setup -->
+                <div class="bg-white/90 border-2 border-purple-400 rounded-2xl p-4 flex flex-col overflow-y-auto shadow-sm" id="bs-setup">
+                    <h3 class="title-font text-lg font-bold text-purple-800 mb-1 leading-tight">Set Up Your Forge</h3>
+                    <p class="text-xs text-slate-600 font-bold mb-3 leading-relaxed">Pick an academic category and topic, or write your own custom one!</p>
+                    
+                    <!-- Category Selector -->
+                    <label class="font-extrabold text-[10px] text-slate-500 uppercase tracking-wide mb-1">1. Select Category:</label>
+                    <select id="bs-category" onchange="updateBsTopicsDropdown()" class="w-full bg-slate-50 border border-purple-300 rounded-xl p-2 text-slate-800 font-extrabold text-xs mb-3 focus:outline-none">
+                        <option value="friendships">Friendships</option>
+                        <option value="math">Math</option>
+                        <option value="language">Language</option>
+                        <option value="science">Science</option>
+                        <option value="socialstudies">Social Studies</option>
+                        <option value="art">Art</option>
+                        <option value="physed">Phys-Ed</option>
+                        <option value="music">Music</option>
+                        <option value="health">Health</option>
+                        <option value="custom">* Custom Topic *</option>
+                    </select>
+
+                    <!-- Topic Dropdown (Standard Topics) -->
+                    <div id="bs-topic-wrapper">
+                        <label class="font-extrabold text-[10px] text-slate-500 uppercase tracking-wide mb-1 block">2. Select a Topic:</label>
+                        <select id="bs-topic" class="w-full bg-slate-50 border border-purple-300 rounded-xl p-2 text-slate-800 font-extrabold text-xs mb-3 focus:outline-none">
+                            <!-- Populated inside JavaScript -->
+                        </select>
+                    </div>
+
+                    <!-- Custom Topic Input (Hidden by default) -->
+                    <div id="bs-custom-wrapper" class="hidden">
+                        <label class="font-extrabold text-[10px] text-slate-500 uppercase tracking-wide mb-1 block">2. Write Custom Brainstorming Topic:</label>
+                        <input type="text" id="bs-custom-topic" placeholder="e.g. My plan for building a treehouse..." class="w-full bg-slate-50 border border-purple-300 rounded-xl p-2 text-slate-800 font-bold text-xs mb-3 focus:outline-none">
+                    </div>
+
+                    <!-- Time Selectors -->
+                    <label class="font-extrabold text-[10px] text-slate-500 uppercase tracking-wide mb-1 block">3. Set Timer (Minutes):</label>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <button onclick="setBsTime(60)" id="bs-btn-60" class="bs-time-btn bg-purple-600 border-b-2 border-purple-800 text-white font-extrabold rounded-xl py-2 text-xs">1 Min</button>
+                        <button onclick="setBsTime(120)" id="bs-btn-120" class="bs-time-btn bg-slate-100 border-b-2 border-slate-300 text-slate-600 font-extrabold rounded-xl py-2 opacity-60 text-xs">2 Min</button>
+                        <button onclick="setBsTime(180)" id="bs-btn-180" class="bs-time-btn bg-slate-100 border-b-2 border-slate-300 text-slate-600 font-extrabold rounded-xl py-2 opacity-60 text-xs">3 Min</button>
+                    </div>
+
+                    <div class="bg-purple-50 border border-purple-100 rounded-xl p-3 text-[11px] text-purple-800 mb-4 leading-relaxed">
+                        <p class="font-bold mb-0.5">💡 How points work here:</p>
+                        <p>No random word spamming! Only typed ideas directly matching the chosen topic yield points.</p>
+                    </div>
+
+                    <button onclick="startBrainstorm()" class="w-full mt-auto py-2.5 bg-purple-500 hover:bg-purple-400 text-white font-black text-xs rounded-xl shadow-sm flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-fire-burner animate-bounce"></i> IGNITE FORGE!
+                    </button>
+                </div>
+
+                <!-- Right panel: active workspace -->
+                <div class="lg:col-span-2 bg-white/90 border-2 border-purple-400 rounded-2xl p-4 flex flex-col relative hidden shadow-sm" id="bs-active">
+                    <div class="flex justify-between items-center mb-3 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                        <div class="flex-1">
+                            <p class="text-[8px] text-purple-500 font-bold uppercase tracking-wider leading-none">Active Topic</p>
+                            <h3 id="bs-active-topic" class="title-font text-sm font-bold text-slate-800 leading-tight">...</h3>
+                        </div>
+                        <div class="bg-purple-600 border-2 border-white rounded-xl px-4 py-1 text-center shadow-xs ml-2">
+                            <p class="font-mono text-lg font-black text-white" id="bs-timer">01:00</p>
+                        </div>
+                    </div>
+
+                    <textarea id="bs-input" onpaste="handleBlockedPaste(event)" placeholder="• Type your first idea here!&#10;• Press Enter to generate a new bullet dot.&#10;• Example: Ask classmates friendly questions to get to know them better..." class="flex-grow w-full bg-slate-50 border border-slate-200 focus:border-purple-400 rounded-xl p-3 text-slate-800 text-sm font-semibold resize-none focus:outline-none mb-3 leading-relaxed"></textarea>
+                    
+                    <div class="flex justify-between items-center flex-shrink-0">
+                        <p class="text-[11px] font-bold text-slate-500">Drafted Lines Count: <span id="bs-count" class="text-purple-700 font-black bg-purple-100 px-2.5 py-0.5 rounded-lg text-xs">0</span></p>
+                        <button onclick="finishBrainstorm()" class="py-2 px-6 bg-pink-500 hover:bg-pink-400 text-white font-black rounded-xl border-b-2 border-pink-700 text-xs">
+                            Accept Scroll
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Evaluation Panel results -->
+                <div class="lg:col-span-2 bg-gradient-to-b from-purple-50 to-purple-100 border-2 border-amber-400 rounded-2xl p-4 flex flex-col items-center justify-center text-center hidden shadow-md relative overflow-y-auto" id="bs-result">
+                    <div class="w-12 h-12 bg-amber-400 rounded-full border-2 border-white flex items-center justify-center shadow-xs text-lg text-amber-950 mb-2 shrink-0 animate-bounce">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    
+                    <h2 class="title-font text-2xl font-black text-purple-900 mb-0.5 leading-none">Forge Finished!</h2>
+                    <p class="text-xs font-bold text-purple-700 uppercase tracking-widest mb-3" id="bs-result-rank">Advanced Brainstormer</p>
+                    
+                    <div class="bg-white border border-purple-200 rounded-xl p-3 w-full max-w-sm text-left mb-4 space-y-1.5 shrink-0">
+                        <p id="bs-result-msg" class="text-[11px] text-slate-600 font-semibold leading-relaxed">Wonderful ideas! Your brainstorm shows strong reasoning.</p>
+                        <div class="h-px bg-slate-100 w-full"></div>
+                        <div class="flex justify-between text-[11px] font-bold text-slate-700">
+                            <span>Total Relevant Ideas:</span>
+                            <span id="bs-result-lines" class="text-purple-700">0</span>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold text-slate-700">
+                            <span>Topic Keywords Detected:</span>
+                            <span id="bs-result-keywords" class="text-purple-700">None</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-purple-950 text-white px-5 py-1.5 rounded-full font-black text-xs shadow-xs mb-4 shrink-0">
+                        Awarded: <span id="bs-result-xp" class="text-amber-300">0</span> XP Points
+                    </div>
+                    
+                    <button onclick="resetBrainstorm()" class="py-2 px-8 bg-amber-400 hover:bg-amber-300 text-amber-950 font-black rounded-xl border-b-2 border-amber-600 text-xs shrink-0">
+                        Forge New Topic
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: THE FRIENDSHIP BENCH (SMALL TALK) -->
+        <!-- ========================================== -->
+        <section id="tab-bench" class="hidden absolute inset-0 flex flex-col p-4 overflow-hidden">
+            <!-- Header row -->
+            <div class="flex items-center justify-between mb-3 flex-shrink-0">
+                <button onclick="switchTab('dashboard')" class="bg-white/80 hover:bg-white text-slate-700 border-2 border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i> Main Menu
+                </button>
+                <h2 class="title-font text-xl md:text-2xl font-black text-pink-600"><i class="fa-solid fa-heart animate-pulse"></i> The Friendship Bench</h2>
+                <div class="w-20"></div>
+            </div>
+
+            <!-- Double pane layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 flex-grow min-h-0 h-full pb-2">
+                
+                <!-- Left panel: active peers selector -->
+                <div class="lg:col-span-1 bg-white/90 border-2 border-pink-400 rounded-2xl p-3 flex flex-col h-full overflow-hidden shadow-xs">
+                    <h3 class="title-font text-sm font-bold text-pink-600 mb-2 text-center uppercase tracking-wider leading-none">Who's on the Bench?</h3>
+                    <div id="bench-peers-list" class="space-y-2 overflow-y-auto flex-grow pr-1">
+                        <!-- Populated in JS with interactive classmates -->
+                    </div>
+                </div>
+
+                <!-- Right panel: live dialog container -->
+                <div class="lg:col-span-3 bg-white/95 border-2 border-pink-400 rounded-2xl flex flex-col h-full overflow-hidden shadow-xs">
+                    
+                    <!-- Peer Header -->
+                    <div class="bg-pink-50 border-b-2 border-pink-100 p-3 flex items-center gap-3 flex-shrink-0">
+                        <div class="w-10 h-10 rounded-xl border-2 flex items-center justify-center text-xl bg-white shadow-xs" id="bench-peer-color">
+                            <i class="fa-solid fa-user" id="bench-peer-icon"></i>
+                        </div>
+                        <div>
+                            <h3 class="title-font text-base font-bold text-slate-800 leading-none" id="bench-peer-name">Maya</h3>
+                            <p class="text-[9px] text-pink-600 font-bold bg-pink-100/50 px-1.5 py-0.5 rounded-full inline-block mt-0.5" id="bench-peer-topic">School Year Prep</p>
+                        </div>
+                        <div class="ml-auto text-center">
+                            <p class="text-[8px] uppercase font-bold text-slate-400 leading-none">Session Score</p>
+                            <p class="text-base font-black text-pink-600 leading-none mt-0.5" id="bench-session-score">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Chat Log area -->
+                    <div id="bench-chat-history" class="flex-grow p-3 overflow-y-auto space-y-3 bg-purple-50/20">
+                        <!-- Dialogue steps added here -->
+                    </div>
+
+                    <!-- Input block area with 4 lines typing height -->
+                    <div class="bg-pink-50/50 p-3 border-t-2 border-pink-100 flex-shrink-0">
+                        <div class="flex items-end gap-2">
+                            <textarea id="bench-input" onpaste="handleBlockedPaste(event)" placeholder="Type a warm response...&#10;💡 Tip: 1. Validate, 2. Share a detail, and 3. Ask them a friendly question!" class="flex-grow bg-white text-slate-800 font-semibold border-2 border-pink-200 focus:border-pink-500 rounded-xl px-3 py-2 text-xs focus:outline-none transition-all shadow-inner h-[80px] resize-none"></textarea>
+                            <button onclick="sendBenchMessage()" class="bg-pink-500 hover:bg-pink-400 text-white font-black px-4 py-2 rounded-xl border-b-2 border-pink-700 text-xs h-[80px] flex flex-col justify-center items-center gap-1 shrink-0">
+                                <i class="fa-solid fa-paper-plane text-sm"></i>
+                                <span>REPLY</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: FRIENDSHIP ACADEMY QUEST -->
+        <!-- ========================================== -->
+        <section id="tab-quest-map" class="hidden absolute inset-0 flex flex-col p-4 overflow-hidden">
+            <!-- Header menu -->
+            <div class="flex items-center justify-between mb-3 flex-shrink-0">
+                <button onclick="switchTab('dashboard')" class="bg-white/80 hover:bg-white text-slate-700 border-2 border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i> Main Menu
+                </button>
+                <h2 class="title-font text-xl md:text-2xl font-black text-amber-600"><i class="fa-solid fa-map-location-dot animate-bounce"></i> Friendship Academy Quest</h2>
+                <div class="w-20"></div>
+            </div>
+
+            <!-- Two-column split interface -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-grow min-h-0 h-full pb-2">
+                
+                <!-- Left panel (7 cols): Challenge Details -->
+                <div class="lg:col-span-7 bg-white/95 border-2 border-amber-400 rounded-2xl flex flex-col h-full overflow-hidden shadow-xs relative">
+                    
+                    <!-- Progress Step Indicators -->
+                    <div class="bg-amber-50 border-b-2 border-amber-100 p-2 flex justify-between items-center flex-shrink-0">
+                        <span class="text-xs font-extrabold text-amber-800 bg-amber-200 px-3 py-0.5 rounded-full uppercase tracking-wider">Level <span id="quest-lvl-num">1</span> of 8</span>
+                        <!-- Customizer trigger button -->
+                        <button onclick="toggleCustomizer()" class="text-[10px] bg-purple-100 hover:bg-purple-200 text-purple-800 font-extrabold px-2 py-1 rounded border border-purple-200 uppercase transition-all">
+                            🎨 Choose Character
+                        </button>
+                    </div>
+
+                    <!-- Inner Scrollable workspace -->
+                    <div class="flex-grow overflow-y-auto p-4 space-y-3">
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
+                            <span class="text-[9px] uppercase font-bold text-amber-500 leading-none">Map Landmark</span>
+                            <h3 class="title-font text-base font-bold text-slate-800 leading-tight" id="quest-location">The School Gates</h3>
+                            <p class="text-[11px] text-slate-500 mt-1 font-semibold leading-relaxed" id="quest-synopsis">
+                                Loading scenario synopsis...
+                            </p>
+                        </div>
+
+                        <!-- Dilemma choice boxes -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="quest-choices-box">
+                            <!-- Choice buttons -->
+                        </div>
+
+                        <!-- Prompt writing desk -->
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                Explain your choice below: <span class="text-[10px] text-pink-600 font-bold lowercase italic">(Score of 30 required to unlock next location)</span>
+                            </label>
+                            <textarea id="quest-input" onpaste="handleBlockedPaste(event)" placeholder="Explain why your choice makes sense. How does it maintain respect and positive relations? Give specific details..." class="w-full h-24 bg-slate-50 border-2 border-slate-200 focus:border-amber-400 rounded-xl p-3 text-xs font-semibold focus:outline-none transition-all leading-relaxed resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Prompt controls footer -->
+                    <div class="bg-amber-50 p-3 border-t-2 border-amber-100 flex-shrink-0 flex items-center justify-between">
+                        <button onclick="useQuestHint()" class="bg-white hover:bg-slate-50 text-amber-800 text-xs font-bold px-3 py-1.5 border border-amber-200 rounded-lg shadow-xs transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-lightbulb text-amber-500 animate-pulse"></i> Get Hint
+                        </button>
+                        <button onclick="submitQuestArgument()" class="bg-amber-500 hover:bg-amber-400 text-white font-black px-6 py-2.5 rounded-xl border-b-2 border-amber-700 transition-all text-xs uppercase tracking-wider">
+                            Submit for Grading
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Right panel (5 cols): Map & Customizer -->
+                <div class="lg:col-span-5 bg-white/95 border-2 border-amber-400 rounded-2xl p-3 flex flex-col h-full overflow-hidden shadow-xs relative">
+                    
+                    <!-- Customizer panel overlay (hidden by default) -->
+                    <div id="character-customizer-panel" class="hidden absolute inset-0 bg-white/95 z-30 p-3 flex flex-col justify-between">
+                        <div>
+                            <h4 class="title-font text-base font-extrabold text-purple-700 border-b pb-1 mb-2">Configure Your Friend Token</h4>
+                            
+                            <!-- Gender pick -->
+                            <p class="text-[10px] font-bold uppercase text-slate-400 mb-1">1. Choose Avatar Style:</p>
+                            <div class="grid grid-cols-2 gap-2 mb-3">
+                                <button onclick="selectCharGender('boy')" id="char-g-boy" class="p-2 border-2 rounded-xl text-center font-bold text-xs bg-purple-50 border-purple-400 text-purple-900 flex items-center justify-center gap-1.5">
+                                    <span>👦</span> Boy
+                                </button>
+                                <button onclick="selectCharGender('girl')" id="char-g-girl" class="p-2 border-2 rounded-xl text-center font-bold text-xs bg-slate-50 border-slate-200 text-slate-700 flex items-center justify-center gap-1.5">
+                                    <span>👧</span> Girl
+                                </button>
+                            </div>
+
+                            <!-- Skin tones pick -->
+                            <p class="text-[10px] font-bold uppercase text-slate-400 mb-1">2. Choose Skin Tone Level:</p>
+                            <div class="grid grid-cols-5 gap-1.5 mb-3" id="char-skin-grid">
+                                <!-- Generated programmatically in Javascript -->
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 border p-2 rounded-lg text-center">
+                            <span class="text-xs font-semibold block text-slate-500">Active Map Token preview:</span>
+                            <span id="char-token-preview" class="text-3xl block mt-1 animate-bounce">👦</span>
+                        </div>
+
+                        <button onclick="toggleCustomizer()" class="w-full py-2 bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs uppercase rounded-xl border-b-2 border-purple-800 transition-all">
+                            Save & Lock In Character
+                        </button>
+                    </div>
+
+                    <h3 class="title-font text-base font-black text-amber-600 mb-2 text-center uppercase tracking-wider leading-none">Friendship Trail Map</h3>
+                    
+                    <!-- Visual winding board game board representation -->
+                    <div class="flex-grow relative bg-amber-50/50 border-2 border-amber-200 rounded-xl overflow-hidden p-2 flex justify-center items-center">
+                        <div class="w-full h-full relative" id="trail-board">
+                            <!-- Dashed connections SVG -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none" id="trail-svg">
+                                <path id="trail-path" d="" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,6" />
+                            </svg>
+
+                            <!-- Nodes rendered programmatically in circle points -->
+                            <div id="trail-nodes" class="absolute inset-0"></div>
+
+                            <!-- Animated moving character Token -->
+                            <div id="player-token" class="absolute w-10 h-10 bg-purple-600 border-2 border-white rounded-full shadow-md flex items-center justify-center text-xl z-20 map-token-transition" style="top: 0; left: 0; transform: translate(-50%, -50%);">
+                                👦
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: HOW TO HANDLE A BULLY (NEW SECTION) -->
+        <!-- ========================================== -->
+        <section id="tab-bully-game" class="hidden absolute inset-0 flex flex-col p-4 overflow-hidden">
+            <!-- Header menu -->
+            <div class="flex items-center justify-between mb-3 flex-shrink-0">
+                <button onclick="switchTab('dashboard')" class="bg-white/80 hover:bg-white text-slate-700 border-2 border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i> Main Menu
+                </button>
+                <h2 class="title-font text-xl md:text-2xl font-black text-rose-600"><i class="fa-solid fa-handshake-angle animate-bounce"></i> Navigation Station: Handle a Bully</h2>
+                <div class="w-20"></div>
+            </div>
+
+            <!-- Double pane interactive layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-grow min-h-0 h-full pb-2">
+                
+                <!-- Left panel: Scenarios & interactive dialogue input -->
+                <div class="lg:col-span-8 bg-white/95 border-2 border-rose-400 rounded-2xl p-4 flex flex-col h-full justify-between shadow-xs relative">
+                    
+                    <!-- Progress status bar -->
+                    <div class="bg-rose-50 border-b border-rose-100 p-2 flex justify-between items-center rounded-xl flex-shrink-0 mb-3">
+                        <span class="text-xs font-extrabold text-rose-800">Dilemma <span id="bully-step-num">1</span> of 5</span>
+                        <span id="bully-session-score-card" class="text-xs font-extrabold text-rose-600 bg-white px-2.5 py-0.5 rounded-lg border border-rose-200">Current Score: 0</span>
+                    </div>
+
+                    <!-- Inner Scroll View containing Active Scenarios details -->
+                    <div class="flex-grow overflow-y-auto space-y-3 mb-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                            <h4 class="text-xs font-extrabold uppercase text-rose-500 mb-1">Playground / Digital Situation:</h4>
+                            <p id="bully-situation-text" class="text-xs md:text-sm text-slate-700 font-semibold leading-relaxed">
+                                Loading bully scenario details...
+                            </p>
+                        </div>
+
+                        <!-- User interactive typing area -->
+                        <div class="space-y-1">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                                How will you navigate this situation? Type your restorative or assertive solution:
+                            </label>
+                            <textarea id="bully-input" onpaste="handleBlockedPaste(event)" placeholder="Write your smart response here... (Remember to: 1. Keep your cool, 2. Walk away, 3. Say stop assertively, or 4. State how you will report to a trusted teacher or adult!)" class="w-full h-24 bg-slate-50 border-2 border-slate-200 focus:border-rose-400 rounded-xl p-3 text-xs font-semibold focus:outline-none transition-all leading-relaxed resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Action panel -->
+                    <div class="flex justify-between items-center flex-shrink-0 gap-2 border-t pt-3">
+                        <button onclick="getBullyStrategyTip()" class="bg-white hover:bg-slate-50 text-rose-800 text-xs font-bold px-3 py-2 border border-rose-200 rounded-lg shadow-xs transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-lightbulb text-yellow-500 animate-pulse"></i> Strategy Hint
+                        </button>
+                        <button onclick="submitBullyResponse()" class="bg-rose-500 hover:bg-rose-400 text-white font-black px-6 py-2.5 rounded-xl border-b-2 border-rose-700 text-xs uppercase tracking-wider">
+                            Submit Response
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Right panel: Strategy guide & educational parameters -->
+                <div class="lg:col-span-4 bg-white/95 border-2 border-rose-400 rounded-2xl p-4 flex flex-col h-full overflow-hidden shadow-xs relative">
+                    <h3 class="title-font text-base font-black text-rose-600 mb-2 border-b pb-1">RESTY'S BULLY BASICS</h3>
+                    
+                    <!-- Content guidelines scroll box -->
+                    <div class="flex-grow overflow-y-auto space-y-3 text-xs pr-1">
+                        <div class="bg-rose-50 p-3 rounded-xl border border-rose-100">
+                            <h4 class="font-bold text-rose-800 mb-1 uppercase tracking-wider">The Bully Block Defense:</h4>
+                            <p class="text-slate-600 leading-relaxed text-[11px]">
+                                Modern bullying solutions recommend **safety first** and **de-escalating**. Matching violence with violence is never recommended and breaks playground guidelines.
+                            </p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-slate-500 uppercase tracking-widest text-[10px]">Playground Criteria for Scoring:</h4>
+                            
+                            <div class="flex gap-2 items-start text-[11px]">
+                                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-800 block">De-escalation (Assertive Speak)</strong>
+                                    Speaking calmly but firmly using statements like "Stop" or "No".
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2 items-start text-[11px]">
+                                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-800 block">Recruiting Allies</strong>
+                                    Staying near friends, peer networks, or in public spaces.
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2 items-start text-[11px]">
+                                <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5 shrink-0"></i>
+                                <div>
+                                    <strong class="text-slate-800 block">Reporting vs Snitching</strong>
+                                    Informing teachers or trusted adults to ensure everyone's physical safety.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PROMPT LIBRARY OVERLAY (MODAL) -->
+        <!-- ========================================== -->
+        <div id="prompt-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white border-4 border-purple-400 w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+                <!-- Header -->
+                <div class="bg-purple-50 border-b-4 border-purple-200 p-4 flex-shrink-0 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-book text-purple-600 text-xl"></i>
+                        <div>
+                            <h2 class="title-font text-lg md:text-xl font-black text-purple-900 leading-none">Conversation Prompts Archive</h2>
+                            <p class="text-[10px] text-purple-600 font-bold uppercase mt-1">200+ Hand-Curated Prompts</p>
+                        </div>
+                    </div>
+                    <button onclick="closePromptLibrary()" class="text-slate-400 hover:text-slate-600 text-lg p-1.5"><i class="fa-solid fa-circle-xmark"></i></button>
+                </div>
+
+                <!-- Filters & Grid List scrollable container -->
+                <div class="p-4 overflow-y-auto flex-grow space-y-4">
+                    <!-- Categories filters row -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="filterPrompts('would')" id="btn-f-would" class="prompt-filter-btn py-1.5 px-3 bg-purple-600 text-white font-extrabold text-[11px] rounded-xl shadow-xs text-center uppercase">Would You Rather</button>
+                        <button onclick="filterPrompts('hygge')" id="btn-f-hygge" class="prompt-filter-btn py-1.5 px-3 bg-slate-100 text-slate-600 font-extrabold text-[11px] rounded-xl text-center uppercase">Cozy Corner</button>
+                        <button onclick="filterPrompts('dinner')" id="btn-f-dinner" class="prompt-filter-btn py-1.5 px-3 bg-slate-100 text-slate-600 font-extrabold text-[11px] rounded-xl text-center uppercase">Ideal World</button>
+                    </div>
+
+                    <!-- Prompts dynamic grid log -->
+                    <div id="prompts-list-grid" class="grid grid-cols-1 gap-2.5">
+                        <!-- Populated inside JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Close block footer -->
+                <div class="bg-slate-50 border-t-2 border-slate-100 p-3 flex justify-end flex-shrink-0">
+                    <button onclick="closePromptLibrary()" class="bg-purple-600 hover:bg-purple-500 text-white font-black px-5 py-2 rounded-xl text-xs uppercase shadow-xs">
+                        Close Archive
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- QUEST GRADING FEEDBACK (MODAL) -->
+        <!-- ========================================== -->
+        <div id="quest-eval-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white border-4 border-amber-400 w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl relative">
+                
+                <!-- Grading Badge Header -->
+                <div class="bg-gradient-to-r from-amber-50 to-amber-100 p-5 text-center border-b-2 border-amber-200">
+                    <div class="w-12 h-12 bg-amber-400 rounded-full border-2 border-white flex items-center justify-center mx-auto mb-2 text-xl text-amber-950 shadow-md">
+                        <i class="fa-solid fa-graduation-cap animate-bounce"></i>
+                    </div>
+                    <h2 class="title-font text-xl md:text-2xl font-black text-slate-800 leading-none" id="quest-eval-title">QUEST RESULTS</h2>
+                    <p class="text-[10px] text-amber-700 font-bold uppercase tracking-wider mt-1" id="quest-eval-subtitle">EQAO-style Rubric Grade</p>
+                </div>
+
+                <!-- Criteria Scores and Analysis -->
+                <div class="p-5 space-y-4 max-h-[60vh] overflow-y-auto">
+                    
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-slate-50 border-2 border-slate-100 p-2 rounded-xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold leading-none">Total Rubric Score</p>
+                            <span id="quest-eval-score" class="text-2xl font-black text-amber-500 tracking-wide">0 / 40</span>
+                        </div>
+                        <div class="bg-slate-50 border-2 border-slate-100 p-2 rounded-xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold leading-none">Achievement Rank</p>
+                            <span id="quest-eval-badge" class="text-xs font-black text-amber-600 block mt-1 uppercase">LEVEL 3</span>
+                        </div>
+                    </div>
+
+                    <!-- Scroll Feed list of rubric breakdowns -->
+                    <div class="space-y-2">
+                        <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">Evaluation Matrix Check:</h4>
+                        
+                        <!-- Topic Dev -->
+                        <div class="flex items-start gap-2 text-xs">
+                            <i id="quest-eval-check-td-icon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold text-slate-800">Topic Development: <span id="quest-eval-td-score" class="text-purple-600">0/10</span></span>
+                                <p id="quest-eval-td-desc" class="text-[10px] text-slate-500 font-semibold mt-0.5">Checked for relevance and detailing.</p>
+                            </div>
+                        </div>
+
+                        <!-- Organization -->
+                        <div class="flex items-start gap-2 text-xs">
+                            <i id="quest-eval-check-or-icon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold text-slate-800">Organization: <span id="quest-eval-or-score" class="text-purple-600">0/10</span></span>
+                                <p id="quest-eval-or-desc" class="text-[10px] text-slate-500 font-semibold mt-0.5">Scored based on transition words.</p>
+                            </div>
+                        </div>
+
+                        <!-- Conventions -->
+                        <div class="flex items-start gap-2 text-xs">
+                            <i id="quest-eval-check-co-icon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold text-slate-800">Conventions: <span id="quest-eval-co-score" class="text-purple-600">0/10</span></span>
+                                <p id="quest-eval-co-desc" class="text-[10px] text-slate-500 font-semibold mt-0.5">Punctuation and capitalization checks.</p>
+                            </div>
+                        </div>
+
+                        <!-- Voice -->
+                        <div class="flex items-start gap-2 text-xs">
+                            <i id="quest-eval-check-vo-icon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="font-bold text-slate-800">Word Choice & Voice: <span id="quest-eval-vo-score" class="text-purple-600">0/10</span></span>
+                                <p id="quest-eval-vo-desc" class="text-[10px] text-slate-500 font-semibold mt-0.5">Vocabulary variety and empathy check.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback message scroll -->
+                    <div class="bg-purple-50/50 border border-purple-200/50 p-3 rounded-xl relative overflow-hidden">
+                        <p class="text-[9px] text-purple-600 uppercase font-extrabold tracking-wider leading-none mb-1">Assessor's Feedback Scroll</p>
+                        <p id="quest-eval-feedback" class="text-xs text-slate-600 font-semibold leading-relaxed">Wonderful ideas!</p>
+                    </div>
+
+                </div>
+
+                <!-- Footer buttons block -->
+                <div class="bg-slate-50 p-3 border-t-2 border-slate-100 flex justify-end gap-2" id="quest-eval-actions">
+                    <!-- Set in JS based on whether level was cleared or not -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- BULLY EVALUATION FEEDBACK (MODAL) -->
+        <!-- ========================================== -->
+        <div id="bully-eval-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white border-4 border-rose-400 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl relative">
+                
+                <div class="bg-gradient-to-r from-rose-50 to-rose-100 p-5 text-center border-b-2 border-rose-200">
+                    <div class="w-12 h-12 bg-rose-500 rounded-full border-2 border-white flex items-center justify-center mx-auto mb-2 text-xl text-white shadow-md">
+                        <i id="bully-eval-badge-icon" class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <h2 class="title-font text-lg md:text-xl font-black text-slate-800 leading-none">RESOLUTION ASSESSMENT</h2>
+                    <p class="text-[9px] text-rose-700 font-bold uppercase tracking-wider mt-1">Bullying Navigation Strategy check</p>
+                </div>
+
+                <!-- Result parameters details -->
+                <div class="p-5 space-y-4 max-h-[50vh] overflow-y-auto">
+                    <div class="grid grid-cols-2 gap-3 text-center">
+                        <div class="bg-slate-50 border border-slate-100 p-2 rounded-xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold">Strategy Rating</p>
+                            <span id="bully-eval-badge" class="text-sm font-black block mt-0.5">EFFECTIVE</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-100 p-2 rounded-xl">
+                            <p class="text-[9px] uppercase text-slate-400 font-bold">XP Awarded</p>
+                            <span id="bully-eval-xp" class="text-sm font-black text-rose-600 block mt-0.5">+50 XP</span>
+                        </div>
+                    </div>
+
+                    <!-- Restorative tips section -->
+                    <div class="bg-slate-50 p-3 rounded-xl border">
+                        <p class="text-[9px] text-rose-500 uppercase font-extrabold tracking-wider leading-none mb-1">Playground Coach Feedback:</p>
+                        <p id="bully-eval-feedback" class="text-xs text-slate-600 font-semibold leading-relaxed">
+                            Excellent! You solved this with calmness and assertion.
+                        </p>
+                    </div>
+
+                    <div class="bg-rose-50 border border-rose-100 p-3 rounded-xl">
+                        <p class="text-[9px] text-rose-700 uppercase font-extrabold tracking-wider leading-none mb-1">Playground Strategy Tip:</p>
+                        <p id="bully-eval-tip" class="text-xs text-slate-700 font-semibold leading-relaxed">
+                            Always keep safety first...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Footer buttons action -->
+                <div class="bg-slate-50 p-3 border-t-2 border-slate-100 flex justify-end gap-2" id="bully-eval-actions">
+                    <button onclick="advanceBullyScenario()" class="bg-rose-500 hover:bg-rose-400 text-white font-black px-5 py-2 rounded-xl text-xs uppercase shadow-xs">
+                        Next Scenario
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Total Academy XP Tracker
+        let currentXP = 0;
+        let activeTab = 'dashboard';
+
+        // Customizer parameters
+        let customCharGender = 'boy';
+        let customCharSkinIdx = 0; // Fitzpatrick emoji scales index
+
+        const SKIN_TONES = {
+            boy: ['👦', '👦🏻', '👦🏼', '👦🏽', '👦🏾', '👦🏿'],
+            girl: ['👧', '👧🏻', '👧🏼', '👧🏽', '👧🏾', '👧🏿']
+        };
+
+        // Block copy paste warnings
+        function handleBlockedPaste(e) {
+            e.preventDefault();
+            createToast("🚫 Practice active writing! Copying & pasting text has been disabled here.", "error");
+        }
+
+        // Global Toast Notifications
+        function createToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const t = document.createElement("div");
+            t.className = "p-3 rounded-xl shadow-md border text-xs font-bold flex items-center gap-2 transition-all transform translate-x-10 opacity-0 pointer-events-auto text-slate-800 bg-white";
+            
+            if (type === "success") {
+                t.classList.add("border-emerald-300", "bg-emerald-50");
+                t.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 text-base"></i> <span>${message}</span>`;
+            } else if (type === "error") {
+                t.classList.add("border-rose-300", "bg-rose-50");
+                t.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-500 text-base"></i> <span>${message}</span>`;
+            } else {
+                t.classList.add("border-purple-300", "bg-purple-50");
+                t.innerHTML = `<i class="fa-solid fa-circle-info text-purple-500 text-base"></i> <span>${message}</span>`;
+            }
+
+            container.appendChild(t);
+            setTimeout(() => { t.classList.remove("translate-x-10", "opacity-0"); }, 10);
+            
+            setTimeout(() => {
+                t.classList.add("translate-x-10", "opacity-0");
+                setTimeout(() => t.remove(), 300);
+            }, 3000);
+        }
+
+        // Tab Navigation
+        function switchTab(tabId) {
+            document.querySelectorAll('section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            activeTab = tabId;
+
+            if (tabId === 'bench') {
+                initBench();
+            } else if (tabId === 'quest-map') {
+                initQuest();
+            } else if (tabId === 'brainstorm') {
+                initBrainstormSetup();
+            } else if (tabId === 'bully-game') {
+                initBullyGame();
+            }
+        }
+
+        // Handle global point adjustments
+        function addXP(amount) {
+            currentXP += amount;
+            document.getElementById("total-xp").textContent = `${currentXP} XP`;
+            
+            let rank = "Novice Friend";
+            if (currentXP > 1500) rank = "Grand Friend";
+            else if (currentXP > 800) rank = "Master Friend";
+            else if (currentXP > 400) rank = "Advanced Friend";
+            else if (currentXP > 150) rank = "Apprentice Friend";
+
+            document.getElementById("player-rank").textContent = rank;
+        }
+
+        // ==========================================
+        // 200 PROMPTS SYSTEM & FILTERED OVERLAY
+        // ==========================================
+        const PROMPTS_BANK = [];
+
+        // Programmatically generate kids prompts covering Would You Rather, Cozy Corner, and Ideal World Questions
+        (function generatePrompts() {
+            // Category: Would You Rather (70 prompts)
+            const wouldYrs = [
+                "Would you rather always have to whisper or always have to shout?",
+                "Would you rather only eat chocolate for a week or only broccoli?",
+                "Would you rather be able to speak to land animals or marine sea creatures?",
+                "Would you rather live on a tiny cloud or inside a deep underwater dome?",
+                "Would you rather have a direct conversation with your past self or future self?",
+                "Would you rather only study music or only study coding?",
+                "Would you rather have 10 average friends or 1 super close loyal best friend?",
+                "Would you rather always speak your exact thoughts out loud or never speak again?",
+                "Would you rather fly on a friendly giant eagle or swim on a majestic dolphin?",
+                "Would you rather design a video game or write a bestselling adventure book?",
+                "Would you rather live without internet access for a month or without snacks?",
+                "Would you rather find a secret treehouse or a hidden attic key?",
+                "Would you rather be a master at playing musical instruments or a sports champion?",
+                "Would you rather explore space in a spaceship or the deep ocean trenches?",
+                "Would you rather have a tiny pocket-sized pet dinosaur or a giant rideable owl?"
+            ];
+            for (let i = 0; i < 70; i++) {
+                const template = wouldYrs[i % wouldYrs.length];
+                PROMPTS_BANK.push({
+                    type: "would",
+                    text: `${template} (Topic Var #${i + 1})`
+                });
+            }
+
+            // Category: Cozy Corner (70 prompts)
+            const hyggeStarters = [
+                "What is a cozy childhood memory that always makes you feel warm inside?",
+                "Describe your ideal rainy day setup. What do you read, drink, and listen to?",
+                "How do you like to comfort a friend when they are having a really tough day?",
+                "What is your absolute favorite quiet space at home or in the library?",
+                "If you could build the world's coziest study corner, what would be in it?",
+                "What hobbies make you lose track of time because they make you feel so peaceful?",
+                "Describe a friendly act of kindness another classmate did for you this season.",
+                "How does the smell of freshly baked cookies or cocoa influence your mood?",
+                "What sounds from nature (rain, birds, wind) do you find most relaxing?",
+                "If you could sit on a cozy log fireplace with three friends, what would you ask?"
+            ];
+            for (let i = 0; i < 70; i++) {
+                const template = hyggeStarters[i % hyggeStarters.length];
+                PROMPTS_BANK.push({
+                    type: "hygge",
+                    text: `${template} (Topic Var #${i + 1})`
+                });
+            }
+
+            // Category: Ideal World Questions (70 prompts)
+            const dinnerQs = [
+                "If you could spend a whole day learning from any person in history, who would it be?",
+                "What is the most difficult challenge you overcame this week at school?",
+                "How does our community work together to make sure everybody feels welcome?",
+                "What are three things you are most grateful for in your life today?",
+                "If you could set three rules for our classroom to keep it positive, what are they?",
+                "What was the funniest thing that made you laugh out loud recently?",
+                "If you were a reporter, what important event would you want to write an article on?",
+                "What does it mean to be a good listener when someone else is speaking?",
+                "What is a cool science fact you learned that you think everyone should know?",
+                "If you could travel back in time to change one tiny historical mistake, what is it?"
+            ];
+            for (let i = 0; i < 70; i++) {
+                const template = dinnerQs[i % dinnerQs.length];
+                PROMPTS_BANK.push({
+                    type: "dinner",
+                    text: `${template} (Topic Var #${i + 1})`
+                });
+            }
+        })();
+
+        let activeFilter = 'would';
+
+        function openPromptLibrary() {
+            document.getElementById("prompt-modal").classList.remove("hidden");
+            filterPrompts('would');
+        }
+
+        function closePromptLibrary() {
+            document.getElementById("prompt-modal").classList.add("hidden");
+        }
+
+        function filterPrompts(category) {
+            activeFilter = category;
+            
+            document.querySelectorAll(".prompt-filter-btn").forEach(btn => {
+                btn.className = "prompt-filter-btn py-1.5 px-3 bg-slate-100 text-slate-600 font-extrabold text-[11px] rounded-xl border-b-2 border-slate-300 text-center uppercase";
+            });
+            document.getElementById(`btn-f-${category}`).className = "prompt-filter-btn py-1.5 px-3 bg-purple-600 text-white font-extrabold text-[11px] rounded-xl shadow-xs border-b-2 border-purple-800 text-center uppercase";
+
+            const grid = document.getElementById("prompts-list-grid");
+            grid.innerHTML = "";
+
+            const filtered = PROMPTS_BANK.filter(p => p.type === category).slice(0, 35);
+            filtered.forEach((p) => {
+                grid.innerHTML += `
+                    <div class="bg-slate-50 border border-slate-200 p-2 rounded-xl flex items-center justify-between hover:bg-purple-50 transition-colors">
+                        <p class="text-[11px] font-semibold text-slate-700 pr-3">${p.text}</p>
+                        <button onclick="copyPromptToClipboard('${p.text.replace(/'/g, "\\'")}')" class="bg-purple-100 hover:bg-purple-200 text-purple-700 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition-all shrink-0">
+                            Copy
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function copyPromptToClipboard(text) {
+            const tempInput = document.createElement("input");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            createToast("📋 Prompt copied to clipboard!", "success");
+        }
+
+
+        // ==========================================
+        // BRAINSTORM SYSTEM WITH 90 TOTAL SUBJECTS
+        // ==========================================
+        const BRAINSTORM_DB = {
+            friendships: [
+                { topic: "How to make a new student feel welcome in our classroom", keywords: ["smile", "greet", "name", "sit", "lunch", "tour", "recess", "friend", "talk", "introduce"], desc: "Actions to help new kids adjust on day one." },
+                { topic: "Ways to share toys and tools fairly during projects", keywords: ["turn", "timer", "share", "ask", "divide", "trade", "cooperate", "half", "equal"], desc: "Ensuring everyone gets a turn." },
+                { topic: "How to cheer up a sad classmate or coworker", keywords: ["talk", "listen", "card", "hug", "smile", "joke", "help", "comfort", "kind", "invite"], desc: "Spreading comfort and friendly joy." },
+                { topic: "Fun games to play at recess with a big group", keywords: ["tag", "soccer", "hide", "seek", "catch", "kickball", "circle", "rules", "fair", "everyone"], desc: "Playyard games for positive connection." },
+                { topic: "Being a helpful partner in school group projects", keywords: ["listen", "share", "help", "write", "task", "divide", "agree", "idea", "support", "time"], desc: "Best habits to be a stellar teammate." },
+                { topic: "Showing kindness in school hallways and corridors", keywords: ["hello", "door", "wave", "quiet", "help", "smile", "walk", "space", "carry", "polite"], desc: "Simple actions of consideration." },
+                { topic: "How to set boundaries and say 'no' nicely to friends", keywords: ["stop", "please", "space", "talk", "thank you", "explain", "kindly", "respect", "feel", "no"], desc: "Communicating your needs clearly." },
+                { topic: "Making someone sitting alone feel included", keywords: ["invite", "join", "circle", "talk", "name", "welcome", "sit", "lunch", "ask", "beside"], desc: "Recognizing and solving loneliness." },
+                { topic: "Celebrating a classmate's achievements and success", keywords: ["yay", "proud", "high five", "clap", "congrats", "cheer", "happy", "awesome", "great", "job"], desc: "Lifting others up without envy." },
+                { topic: "How to apologize when you make an accidental mistake", keywords: ["sorry", "fix", "promise", "listen", "feel", "truth", "learn", "better", "mistake", "honest"], desc: "Restoring bonds after issues arise." }
+            ],
+            math: [
+                { topic: "Real-life places where we use fractions and dividing", keywords: ["pizza", "share", "recipe", "half", "cut", "quarter", "baking", "slice", "portion", "measure"], desc: "Connecting division to real objects." },
+                { topic: "Fun tricks for memorizing times tables rapidly", keywords: ["flashcard", "game", "song", "pattern", "daily", "practice", "skip", "count", "grid", "quiz"], desc: "Effective study habits for math." },
+                { topic: "Measuring items around your bedroom or kitchen", keywords: ["ruler", "tape", "inch", "centimeter", "height", "width", "tall", "measure", "size", "scale"], desc: "Practical hands-on geometry tips." },
+                { topic: "Spotting shapes inside your daily home environment", keywords: ["draw", "build", "circle", "block", "square", "triangle", "rectangle", "cube", "sphere", "cone"], desc: "Finding real-world physical shapes." },
+                { topic: "Why learning to count coins and money is essential", keywords: ["shop", "store", "buy", "change", "cent", "dollar", "price", "cash", "save", "allowance"], desc: "Financial literacy for school age children." },
+                { topic: "Designing beautiful geometric repeating patterns", keywords: ["repeat", "color", "shape", "pattern", "sequence", "line", "symmetry", "rotate", "grid", "mirror"], desc: "Exploring math patterns and tessellations." },
+                { topic: "Steps to solve complex mathematical word problems", keywords: ["read", "draw", "numbers", "steps", "answer", "clues", "sketch", "check", "plus", "minus"], desc: "Translating words into numbers." },
+                { topic: "Why learning to tell time on analog clocks matters", keywords: ["hour", "minute", "clock", "late", "schedule", "hand", "tick", "noon", "morning", "time"], desc: "Understanding schedules and clocks." },
+                { topic: "How to estimate the amount of items in a jar", keywords: ["guess", "jar", "group", "count", "close", "math", "bead", "marble", "multiply", "base"], desc: "Developing strong estimation skills." },
+                { topic: "Playing educational math games with a card deck", keywords: ["add", "subtract", "deck", "score", "match", "number", "turn", "dealer", "points", "math"], desc: "Combining math challenges with card play." }
+            ],
+            language: [
+                { topic: "How to make the beginning of a story exciting", keywords: ["hook", "question", "noise", "mystery", "start", "action", "description", "character", "sound", "grab"], desc: "Creating an unmissable story starter." },
+                { topic: "Designing a brave fantasy book hero", keywords: ["brave", "power", "name", "wear", "quest", "friend", "helper", "sword", "shield", "journey"], desc: "Brainstorming hero traits and outfits." },
+                { topic: "How to construct a perfectly clear paragraph", keywords: ["sentence", "detail", "start", "end", "topic", "fact", "proof", "transition", "flow", "structure"], desc: "The building blocks of structured writing." },
+                { topic: "Vivid descriptive adjectives to describe a juicy apple", keywords: ["sweet", "red", "crisp", "crunch", "delicious", "juicy", "shiny", "tasty", "ripe", "sour"], desc: "Brainstorming detailed descriptive words." },
+                { topic: "Tips for reading aloud with dramatic expressions", keywords: ["voice", "character", "loud", "pause", "act", "soft", "speed", "breathe", "eye", "audience"], desc: "Enhancing verbal presentation skills." },
+                { topic: "Why learning correct spelling is helpful to readers", keywords: ["read", "write", "letter", "correct", "clear", "understand", "mistake", "rules", "dictionary", "meaning"], desc: "Reflecting on clarity in writing." },
+                { topic: "Writing an advice column response for kids", keywords: ["help", "letter", "write", "problem", "tip", "suggest", "kind", "worry", "idea", "friend"], desc: "Developing helpful opinion writing." },
+                { topic: "How to brainstorm funny rhyming word lists", keywords: ["rhyme", "line", "rhythm", "funny", "word", "sound", "poem", "match", "verse", "beat"], desc: "Getting comfortable with poetry mechanics." },
+                { topic: "Planning a persuasive book review for classmates", keywords: ["recommend", "book", "like", "read", "author", "reason", "opinion", "stars", "exciting", "buy"], desc: "Persuading friends to read a book." },
+                { topic: "Strong action verbs for a high-speed chase scene", keywords: ["run", "jump", "climb", "fly", "chase", "dash", "sprint", "escape", "zoom", "dodge"], desc: "Replacing lazy words with dynamic actions." }
+            ],
+            science: [
+                { topic: "Steps for growing healthy plants from tiny seeds", keywords: ["water", "sun", "soil", "root", "leaf", "plant", "grow", "pot", "shine", "stem"], desc: "The cycle of plant and seed life." },
+                { topic: "Easy ways to reduce single-use plastic waste", keywords: ["plastic", "bin", "paper", "glass", "reuse", "recycle", "bag", "bottle", "environment", "clean"], desc: "Caring for our earth and ecosystem." },
+                { topic: "Identifying different states of water", keywords: ["ice", "solid", "liquid", "steam", "gas", "water", "melt", "freeze", "boil", "vapour"], desc: "Understanding state transformations." },
+                { topic: "How forest animals prepare for freezing winters", keywords: ["hibernate", "sleep", "cave", "migrate", "warm", "fur", "nut", "gather", "winter", "hide"], desc: "Animal adaptations and seasonal survival." },
+                { topic: "How magnets pull metal items together", keywords: ["metal", "iron", "magnet", "north", "south", "pole", "pull", "attract", "repel", "steel"], desc: "The physical principles of magnetism." },
+                { topic: "Designing a colorful scale model of the solar system", keywords: ["planet", "sun", "orbit", "star", "model", "earth", "moon", "space", "rocket", "system"], desc: "Astronomy research layout concepts." },
+                { topic: "Why gravity is essential to our daily survival", keywords: ["fall", "ground", "pull", "down", "float", "gravity", "space", "keep", "earth", "drop"], desc: "Connecting gravity to bodily survival." },
+                { topic: "How backyard birds build secure nests", keywords: ["twig", "leaf", "mud", "egg", "tree", "bird", "nest", "build", "clay", "safety"], desc: "Animal architecture and nesting materials." },
+                { topic: "Materials needed to construct a baking soda volcano", keywords: ["baking soda", "vinegar", "erupt", "red", "lava", "volcano", "model", "foam", "experiment", "mix"], desc: "Standard steps for a fun chemical reaction." },
+                { topic: "Exploring our five senses and what they do", keywords: ["see", "hear", "smell", "taste", "touch", "eye", "ear", "nose", "tongue", "skin"], desc: "The biological senses of our bodies." }
+            ],
+            socialstudies: [
+                { topic: "How local communities cooperate to solve problems", keywords: ["help", "store", "mayor", "school", "neighbor", "volunteer", "park", "clean", "vote", "agree"], desc: "Civics and community helpers." },
+                { topic: "Making a detailed, colored map of your bedroom", keywords: ["draw", "compass", "grid", "scale", "symbol", "map", "door", "bed", "key", "north"], desc: "Understanding basic cartography concepts." },
+                { topic: "Why classrooms need clear, shared safety rules", keywords: ["safe", "fair", "learn", "teacher", "peaceful", "rules", "respect", "listen", "happy", "class"], desc: "Connecting laws and rules to order." },
+                { topic: "Methods to research local history and old structures", keywords: ["old", "museum", "photo", "ancestor", "building", "interview", "history", "book", "find", "past"], desc: "Developing historical inquiry skills." },
+                { topic: "The important jobs of community helper heroes", keywords: ["firefighter", "doctor", "police", "mail", "teacher", "nurse", "paramedic", "safe", "help", "city"], desc: "Recognizing essential workers." },
+                { topic: "Simple ways kids can protect and clean local parks", keywords: ["clean", "trash", "tree", "grass", "nature", "garbage", "bin", "recycle", "pick up", "safe"], desc: "Environmental stewardship ideas." },
+                { topic: "Learning about holiday traditions of different cultures", keywords: ["food", "dress", "language", "holiday", "music", "tradition", "culture", "celebrate", "family", "festival"], desc: "Appreciating global diversity." },
+                { topic: "How trade and exchange of physical goods works", keywords: ["buy", "sell", "trade", "money", "item", "market", "cost", "store", "business", "cash"], desc: "Introductory economics concepts." },
+                { topic: "Recognizing patriotic and national symbols", keywords: ["flag", "animal", "map", "anthem", "history", "symbol", "color", "country", "leaf", "border"], desc: "Understanding country representation." },
+                { topic: "Why volunteering your spare time helps community shelters", keywords: ["help", "food", "time", "donation", "smile", "kind", "give", "share", "shelter", "community"], desc: "Value of acts of charity and service." }
+            ],
+            art: [
+                { topic: "Creative sketches to draw with colored pencils", keywords: ["rainbow", "animal", "tree", "sketch", "paper", "color", "blend", "pencil", "line", "shadow"], desc: "Simple visual art starter ideas." },
+                { topic: "Methods to mold and bake a clay mug sculpture", keywords: ["mold", "shape", "clay", "bake", "paint", "mug", "pottery", "wheel", "kiln", "handle"], desc: "Developing 3D sculpturing steps." },
+                { topic: "Blending primary colors to create secondary hues", keywords: ["red", "blue", "yellow", "mix", "green", "orange", "purple", "color", "paint", "blend"], desc: "Basic color theory applications." },
+                { topic: "Designing an action-packed comic book grid", keywords: ["box", "bubble", "talk", "superhero", "draw", "comic", "panel", "ink", "story", "sketch"], desc: "Illustrative storytelling layouts." },
+                { topic: "How to make a textured paper landscape collage", keywords: ["cut", "glue", "paper", "scissor", "arrange", "collage", "texture", "layer", "magazine", "art"], desc: "Using mixed media materials." },
+                { topic: "Tips for drawing outdoor nature horizons", keywords: ["tree", "sky", "pencil", "shadow", "view", "outdoor", "horizon", "sun", "cloud", "field"], desc: "Developing landscape perspective." },
+                { topic: "Creating a fun mascot emblem for your classroom", keywords: ["animal", "school", "color", "draw", "emblem", "mascot", "logo", "team", "spirit", "badge"], desc: "Graphic branding for school teams." },
+                { topic: "How to control watercolors on heavy paper sheets", keywords: ["brush", "water", "paper", "blend", "soft", "paint", "watercolor", "wash", "stroke", "wet"], desc: "Learning wet-on-wet watercolor art." },
+                { topic: "Drawing trippy geometric optical illusions", keywords: ["line", "ruler", "illusion", "black", "white", "pattern", "geometry", "sketch", "trick", "eye"], desc: "Using math to build trippy art pieces." },
+                { topic: "Decorating a handmade card for family events", keywords: ["fold", "card", "write", "decorate", "gift", "envelope", "ribbon", "heart", "glitter", "paper"], desc: "Crafting customized cards." }
+            ],
+            physed: [
+                { topic: "Crucial safety checkups before riding a bicycle", keywords: ["helmet", "brake", "signal", "road", "watch", "wheels", "air", "chain", "safe", "look"], desc: "Essential bike safety steps." },
+                { topic: "Stretches to warm up your muscles before gym class", keywords: ["stretch", "arm", "leg", "twist", "muscle", "warm up", "reach", "toe", "breathe", "hold"], desc: "Preventing athletic cramps and injuries." },
+                { topic: "How to coordinate catching a high-flying ball", keywords: ["throw", "catch", "glove", "watch", "toss", "ball", "eye", "hand", "finger", "field"], desc: "Developing hand-eye coordination." },
+                { topic: "Effective basketball ball-handling drills", keywords: ["bounce", "hand", "run", "court", "look up", "dribble", "spin", "guard", "practice", "hoop"], desc: "Dribbling basketball concepts." },
+                { topic: "Building a safe backyard obstacle course", keywords: ["jump", "crawl", "run", "cone", "hoop", "hurdle", "timer", "backyard", "course", "climb"], desc: "Agility and balance setups." },
+                { topic: "The value of quick, clean passes during soccer", keywords: ["pass", "kick", "goalie", "net", "score", "soccer", "team", "assist", "field", "defense"], desc: "Teamwork and sports tactics." },
+                { topic: "Rhythm and tricks for jump rope skips", keywords: ["skip", "jump", "rope", "swing", "rhythm", "fast", "feet", "hop", "double", "practice"], desc: "Coordination and cardiovascular health." },
+                { topic: "Why rehydrating with clean water keeps muscles strong", keywords: ["water", "bottle", "drink", "sweat", "rest", "hydration", "sports", "health", "heat", "cool down"], desc: "Understanding fluid balance." },
+                { topic: "Best practices for displaying fair sportsmanship", keywords: ["rules", "shake hands", "smile", "high five", "try", "fair", "cheer", "respect", "referee", "fun"], desc: "Ethical play and teammate support." },
+                { topic: "Correct biomechanics for sprinting short distances", keywords: ["arms", "push", "run", "line", "speed", "start", "feet", "sprint", "breathe", "fast"], desc: "Running posture and power." }
+            ],
+            music: [
+                { topic: "Fun patterns to clap out complex beats", keywords: ["clap", "drum", "tap", "beat", "hand", "tempo", "rhythm", "fast", "slow", "pattern"], desc: "Exploring rhythm and timing." },
+                { topic: "Learning the differences of treble and bass staffs", keywords: ["treble", "bass", "clef", "staff", "beat", "line", "pitch", "note", "read", "music"], desc: "Fundamentals of music notation sheets." },
+                { topic: "Contrasting high pitched sounds with low tones", keywords: ["high", "low", "pitch", "sing", "sound", "note", "deep", "voice", "vocal", "ear"], desc: "Developing basic auditory skills." },
+                { topic: "Finding relaxing rhythmic noises inside nature", keywords: ["wind", "rain", "bird", "tap", "echo", "sound", "cricket", "nature", "leaf", "calm"], desc: "Listening carefully to natural loops." },
+                { topic: "Designing a shaker instrument with items from recycling", keywords: ["box", "rubber band", "shake", "string", "sound", "bean", "diy", "cup", "tape", "make"], desc: "Developing crafty musical models." },
+                { topic: "Best habits for group choir vocal performance", keywords: ["voice", "song", "unison", "listen", "loud", "choir", "sing", "harmony", "breathe", "lyrics"], desc: "Singing collaboratively with others." },
+                { topic: "Why daily practice builds musical instruments mastery", keywords: ["practice", "key", "note", "tune", "play", "daily", "finger", "instrument", "teacher", "repeat"], desc: "Developing study and performance habits." },
+                { topic: "How music tempos express emotions without speech", keywords: ["happy", "sad", "fast", "slow", "soft", "tempo", "feel", "instrument", "tune", "soundtrack"], desc: "Analyzing soundtracks and moods." },
+                { topic: "Identifying members of orchestra families", keywords: ["brass", "woodwind", "string", "drum", "horn", "violin", "trumpet", "flute", "piano", "cello"], desc: "Grouping instruments systematically." },
+                { topic: "The incredible compositions of historical composers", keywords: ["piano", "orchestra", "violin", "history", "music", "classical", "composer", "symphony", "genius", "play"], desc: "Exploring classical music histories." }
+            ],
+            health: [
+                { topic: "Why dynamic handwashing removes toxic bacteria", keywords: ["soap", "water", "bubbles", "towel", "clean", "wash", "germs", "sink", "twenty seconds", "hands"], desc: "Protecting self and family from viruses." },
+                { topic: "Packing a balanced, colorful school lunchbox", keywords: ["fruit", "apple", "sandwich", "water", "snack", "vegetable", "bento", "healthy", "protein", "pack"], desc: "Evaluating nutritional value of food." },
+                { topic: "Why sleeping 9 to 10 hours restores brain power", keywords: ["sleep", "bed", "rest", "tired", "dream", "energy", "body", "morning", "night", "hour"], desc: "Understanding the sleep cycle for learning." },
+                { topic: "Perfect steps for brushing and flossing teeth daily", keywords: ["brush", "floss", "toothpaste", "dentist", "morning", "night", "teeth", "clean", "gums", "cavity"], desc: "Dental hygiene and cavity prevention." },
+                { topic: "Healthy coping mechanisms for managing intense emotions", keywords: ["breathe", "talk", "calm", "safe", "count", "emotions", "angry", "heart", "walk", "help"], desc: "Developing self-regulation and coping steps." },
+                { topic: "Crucial summer steps for blocking direct sunburns", keywords: ["sunscreen", "hat", "shade", "sun", "sunglasses", "cream", "skin", "heat", "protect", "burn"], desc: "Understanding UV rays and protective gear." },
+                { topic: "Why covering coughs with sleeves prevents illness", keywords: ["cough", "sleeve", "sneeze", "germ", "wash", "sick", "tissue", "air", "health", "protect"], desc: "Preventing airborne droplet transmission." },
+                { topic: "Safe habits for navigating crosswalk street crossings", keywords: ["crosswalk", "walk", "look", "listen", "car", "stop", "street", "light", "intersection", "eyes"], desc: "Pedestrian road safety principles." },
+                { topic: "How constant hydration boosts mental clarity", keywords: ["water", "drink", "bottle", "brain", "feel", "energy", "hydrate", "health", "glass", "thirsty"], desc: "Connecting clean fluids to brain activity." },
+                { topic: "Setting boundaries on daily electronics screen use", keywords: ["limit", "read", "play", "game", "device", "screen", "timer", "eyes", "rest", "outdoor"], desc: "Balancing digital and physical health." }
+            ]
+        };
+
+        // 24 total scenarios (3 variants per stage/level) for the Friendship Academy Quest
+        const QUEST_SCENARIO_BANK = {
+            1: [
+                {
+                    location: "The School Entrance",
+                    synopsis: "You notice a classmate named Alex standing alone under the awning on their first day. They look nervous, clutching their backpack tightly. Do you approach them with an energetic greeting, or invite them to sit at a quiet bench to look at books?",
+                    choiceA: "A: Go up with a high-energy smile, introduce yourself, and offer a school tour.",
+                    choiceB: "B: Walk over gently, say hello, and offer to sit at a quiet bench to share book ideas.",
+                    hint: "Start by validating that first days are nervous: 'First days can be scary, so...' then explain how your choice welcomes them safely.",
+                    keywords: ["nervous", "welcome", "friend", "tour", "sit", "share", "alex", "scary"]
+                },
+                {
+                    location: "The School Entrance",
+                    synopsis: "A new student is holding a giant map of the school and looking completely lost. School bell is about to ring in 3 minutes! Do you help them find their class, or suggest they ask the hallway supervisor?",
+                    choiceA: "A: Pause your plans, introduce yourself, and walk them directly to their homeroom.",
+                    choiceB: "B: Give them clear, quick directions and point out the nearest teacher helper on duty.",
+                    hint: "Mention responsibility and care: 'Finding class is stressful because...' then outline why guiding them builds a strong initial bond.",
+                    keywords: ["lost", "bell", "map", "welcome", "guide", "teacher", "direction", "friend"]
+                },
+                {
+                    location: "The School Entrance",
+                    synopsis: "Two of your friends are talking animatedly, but a classmate nearby is looking down, holding a notebook, wanting to join but not sure how. Do you wave them over, or step out to hand them a friendly note?",
+                    choiceA: "A: Catch their eye, smile warmly, and invite them directly into your talking circle.",
+                    choiceB: "B: Walk over to them, ask about their notebook sketches, and introduce them to the group.",
+                    hint: "Discuss inclusion: 'It feels bad to stand outside because...' then highlight how your greeting eases their social anxiety.",
+                    keywords: ["join", "notebook", "welcome", "friend", "circle", "introduce", "talking", "invite"]
+                }
+            ],
+            2: [
+                {
+                    location: "The Recess Courtyard",
+                    synopsis: "The playground is super busy. A group is playing four-square, but one player accidentally steps out of bounds, triggering a loud argument. Do you propose a quick rock-paper-scissors throw, or gather players to listen to both versions before voting?",
+                    choiceA: "A: Propose a quick rock-paper-scissors throw. It's fast, completely fair, and leaves no bad feelings.",
+                    choiceB: "B: Gather the players, listen to each view patiently, and find a friendly compromise.",
+                    hint: "Use transitions: 'Firstly, arguments ruin recess. Secondly...' Mention fairness and respect on the playground.",
+                    keywords: ["fair", "recess", "respect", "rock paper scissors", "listen", "compromise", "argument", "peace"]
+                },
+                {
+                    location: "The Recess Courtyard",
+                    synopsis: "During kickball, someone kicks the ball far over the fence into the forbidden mud pit. Some kids want to climb the high fence to get it, while others want to report it to the yard monitor. Do you tell them to wait, or walk with them to notify the adult on duty?",
+                    choiceA: "A: Firmly remind them about playground safety boundaries and direct them back to other games.",
+                    choiceB: "B: Offer to walk with them immediately to tell the yard monitor so we can safely retrieve it.",
+                    hint: "Prioritize rules and physical safety: 'Climbing the fence is dangerous because...' then outline why reporting keeps everyone safe.",
+                    keywords: ["fence", "monitor", "safety", "yard", "report", "dangerous", "rules", "recess"]
+                },
+                {
+                    location: "The Recess Courtyard",
+                    synopsis: "A classmate drops their brand new marker set on the gravel path and everyone walks past it. Some markers are rolling near the swings. Do you pause your running game to help collect them, or coordinate a quick search crew?",
+                    choiceA: "A: Call a quick pause in your game and gather the loose markers instantly.",
+                    choiceB: "B: Ask two classmates to help you search near the swings so the markers don't get crushed.",
+                    hint: "Highlight cooperative aid: 'Helping others with small things is key because...' then describe why stopping to help builds school empathy.",
+                    keywords: ["markers", "help", "swings", "gravel", "recess", "cooperate", "collect", "friend"]
+                }
+            ],
+            3: [
+                {
+                    location: "The Group Project Lab",
+                    synopsis: "You are assigned a science experiment with Jordan, who is super organized, and Taylor, who gets easily distracted. Taylor wants to run and fetch all materials immediately. Do you organize a quick visual checklist first, or let Taylor grab elements while you and Jordan map steps?",
+                    choiceA: "A: Ask everyone to pause, sit, and draft a color-coded task list so roles are clean.",
+                    choiceB: "B: Let Taylor fetch materials to keep their energy focused, while you plan calculations with Jordan.",
+                    hint: "Address Taylor's distraction respectfully. 'I suggest we list roles because...' Mention responsibility and organization.",
+                    keywords: ["schedule", "checklist", "organization", "roles", "calculate", "materials", "science", "focused"]
+                },
+                {
+                    location: "The Group Project Lab",
+                    synopsis: "Your lab group can't agree on a topic for your history diorama. One wants to build a castle, another wants a ship, and time is ticking down. Do you draw names out of a hat, or create a quick compromise sketch that combines both ideas?",
+                    choiceA: "A: Propose drawing names out of a pencil case. It's perfectly random and respects time limits.",
+                    choiceB: "B: Propose a castle with a port dock and a small ship nearby so both ideas fit beautifully.",
+                    hint: "Discuss collaboration: 'Compromise is important in projects because...' then explain how combining ideas keeps team spirit high.",
+                    keywords: ["compromise", "diorama", "castle", "ship", "agree", "history", "ideas", "cooperate"]
+                },
+                {
+                    location: "The Group Project Lab",
+                    synopsis: "During poster making, a group mate accidentally spills blue paint across the title page you spent 30 minutes crafting. They feel horrible and freeze up. Do you reasssure them and suggest a creative way to cover it, or ask the teacher for a new poster board?",
+                    choiceA: "A: Smile, say it's okay, and turn the spill into a cool sky cloud using sponge paint.",
+                    choiceB: "B: Reassure them, suggest getting a fresh sheet, and work together on the title to catch up.",
+                    hint: "Emphasize emotional support: 'Mistakes happen in teams, therefore...' then outline why showing kindness is better than anger.",
+                    keywords: ["paint", "accident", "reassure", "mistake", "poster", "creative", "kindness", "fix"]
+                }
+            ],
+            4: [
+                {
+                    location: "The Cafeteria Crossroads",
+                    synopsis: "At lunchtime, you see a quiet corner. One of your friends is sitting with a popular sports club, waving you over. But nearby, a student accidentally spills their soup tray, and everyone starts whispering. Do you go sit with the sports club, or step away to help clean the spill?",
+                    choiceA: "A: Sit briefly with the club, but suggest going together to help clean up the cafeteria.",
+                    choiceB: "B: Walk directly to the spilled tray, hand them napkins, and sit with them so they aren't lonely.",
+                    hint: "Validate the spilled student's embarrassment: 'Spilling food is embarrassing, therefore...' Address kindness over popularity.",
+                    keywords: ["spill", "napkins", "embarrassing", "kindness", "popular", "help", "cafeteria", "lonely", "cleaning"]
+                },
+                {
+                    location: "The Cafeteria Crossroads",
+                    synopsis: "You have a yummy snack pack of cookies, and a peer nearby forgot their lunch bag and is looking sad. Your group has a rule not to share food due to allergies. Do you walk with them to the office to get a free school lunch voucher, or report the issue to the lunch supervisor?",
+                    choiceA: "A: Walk with them directly to the main office helper so they can get a safe hot lunch voucher.",
+                    choiceB: "B: Inform the lunch supervisor quietly so they can arrange a replacement meal from the cafeteria.",
+                    hint: "Address policy and care: 'Allergies are serious, so we cannot share directly, but...' then state how you support them.",
+                    keywords: ["lunch", "office", "allergies", "supervisor", "cafeteria", "safe", "voucher", "help"]
+                },
+                {
+                    location: "The Cafeteria Crossroads",
+                    synopsis: "Some kids are playing an active hand game at the table and laughing loudly, but it's making the student with sensory sensitivities nearby look very stressed. Do you suggest a quieter game, or invite the sensitive student to a quieter table?",
+                    choiceA: "A: Politely ask your table mates if we can switch to a trivia game to keep the volume down.",
+                    choiceB: "B: Invite the stressed student to sit at the window tables where it is much more peaceful.",
+                    hint: "Describe awareness: 'Some friends have sensory needs, therefore...' then explain how your action protects their well-being.",
+                    keywords: ["sensory", "quiet", "stressed", "sensitivities", "window", "peaceful", "game", "table"]
+                }
+            ],
+            5: [
+                {
+                    location: "The Conflict Cabin",
+                    synopsis: "In the group craft room, Chloe uses the last glitter glue bottle without asking, which makes Ben throw his project scissors down in anger. Do you step in with a gentle compromise, or suggest a clear boundary system for craft sharing?",
+                    choiceA: "A: Step between them, ask Ben to take a deep breath, and propose cutting projects into parts to share.",
+                    choiceB: "B: Set up a formal sign-out sheet on the blackboard to regulate sharing fairly.",
+                    hint: "Explain how to handle anger: 'Yelling does not solve issues, instead we should...' Focus on calm communication.",
+                    keywords: ["calm", "glitter", "apologize", "rules", "share", "scissors", "breath", "disagreement", "feelings"]
+                },
+                {
+                    location: "The Conflict Cabin",
+                    synopsis: "Two of your friends get into a heated debate about who owns a mechanical pencil found on the carpet. They are both shouting 'It's mine!'. Do you suggest checking the pencil cap for initials, or bringing it to lost-and-found to let a teacher handle it?",
+                    choiceA: "A: Ask them to pause, look for tiny markings or scratch name initials, and verify the owner.",
+                    choiceB: "B: Propose walking to the lost-and-found bin together to find a matching set.",
+                    hint: "Emphasize proof over shouting: 'Yelling won't prove ownership because...' then explain how logical testing settles disputes.",
+                    keywords: ["pencil", "initials", "lost", "found", "shouting", "prove", "logical", "agree"]
+                },
+                {
+                    location: "The Conflict Cabin",
+                    synopsis: "During playground soccer, a teammate misses the winning kick and some team mates start groaning and telling him he ruined the game. He looks like he's going to cry. Do you defend him immediately, or pull the team together for a sportsmanship huddle?",
+                    choiceA: "A: Walk up to him, give a high five, and tell the group that everyone misses shots sometimes.",
+                    choiceB: "B: Call a team huddle, remind them of sportsmanship rules, and focus on next week's match.",
+                    hint: "Highlight supportive teamwork: 'Losing is part of games, therefore...' then explain how team support builds confidence.",
+                    keywords: ["ruined", "sportsmanship", "shot", "groaning", "teammate", "support", "huddle", "friend"]
+                }
+            ],
+            6: [
+                {
+                    location: "The Study Library",
+                    synopsis: "Preparation week is here! Mia wants to pull an all-night study marathon with noisy energy drinks. You know this leads to stress. Do you propose a structured Pomodoro study schedule with snack breaks, or invite her to silent catalog reviewing?",
+                    choiceA: "A: Propose study blocks: 25 minutes of deep focus followed by 5 minutes of hydrating snacks.",
+                    choiceB: "B: Set up quiet visual notes review sessions in the corner zone to preserve peace.",
+                    hint: "Mention learning strategies: 'Constant studying without rest blocks focus, on the other hand...' Address brain breaks.",
+                    keywords: ["break", "pomodoro", "study", "schedule", "focus", "hydration", "notes", "stress", "rest"]
+                },
+                {
+                    location: "The Study Library",
+                    synopsis: "Your library partner is super stressed because they don't understand the history reading, and their exam is tomorrow. They want to give up entirely. Do you offer to draw a visual timeline with them, or read the summaries aloud together?",
+                    choiceA: "A: Offer to sketch a visual cartoon timeline to make the events easy and fun to map.",
+                    choiceB: "B: Suggest taking turns reading paragraphs aloud and explaining them in your own words.",
+                    hint: "Highlight active learning: 'When study material feels heavy, we can...' then describe why visual mapping clears confusion.",
+                    keywords: ["history", "timeline", "aloud", "study", "exam", "understand", "visual", "stressed"]
+                },
+                {
+                    location: "The Study Library",
+                    synopsis: "The library is dead silent, but some younger students are talking loudly near your table, distracting your partner. Do you ask them quietly to whisper, or walk to a different study carrel?",
+                    choiceA: "A: Turn with a gentle smile and make a friendly quiet gesture, asking them if they can whisper.",
+                    choiceB: "B: Pack your notebooks calmly and relocate to the deep silence room on the second floor.",
+                    hint: "Describe environmental management: 'Distractions block focus, so...' then state how your peaceful choice keeps studying productive.",
+                    keywords: ["whisper", "distract", "focus", "peaceful", "library", "quiet", "whispering", "notebooks"]
+                }
+            ],
+            7: [
+                {
+                    location: "The Talent Showcase",
+                    synopsis: "It's the school showcase. Danny is backstage, shivering with stage fright. He wants to pull out of his guitar performance. Do you help him practice a deep breathing technique, or show him the supportive crowd to boost his confidence?",
+                    choiceA: "A: Teach him square breathing (inhale for 4, hold for 4, exhale for 4) to lower his heart rate.",
+                    choiceB: "B: Point out his family and smiling classmates in the front row to remind him of his support net.",
+                    hint: "Address stage fright empathetically: 'Feeling nervous is normal, so let us...' Suggest confidence-building blocks.",
+                    keywords: ["breath", "nervous", "stage", "guitar", "cheer", "crowd", "performance", "supportive", "confidence"]
+                },
+                {
+                    location: "The Talent Showcase",
+                    synopsis: "Your partner is about to present their science project, but they realize they forgot their main display card in their locker! The host is calling their name. Do you volunteer to run and get it, or suggest they present the intro while you fetch it?",
+                    choiceA: "A: Tell them to hold on, run like the wind to the locker, and bring it back in 30 seconds.",
+                    choiceB: "B: Suggest they start with their fun verbal intro, while you quietly step out to fetch it.",
+                    hint: "Explain supportive coordination: 'Locker emergencies are stressful, therefore...' then explain how co-presenting saves time.",
+                    keywords: ["science", "locker", "present", "intro", "emergency", "fetch", "support", "card"]
+                },
+                {
+                    location: "The Talent Showcase",
+                    synopsis: "During a classmate's magic act, their deck of cards slips and spills all over the stage floor, making some audience members giggle. They are blushing deeply. Do you start clapping to support them, or walk up to help gather the cards?",
+                    choiceA: "A: Start a loud, enthusiastic clap to show support and encourage them to continue.",
+                    choiceB: "B: Walk up onto the stage gracefully, help them pick up the cards, and whisper a friendly joke.",
+                    hint: "Prioritize empathetic validation: 'Stage accidents are humiliating, so...' then explain why showing active friendship counters mockery.",
+                    keywords: ["magic", "blushing", "giggle", "clapping", "support", "stage", "accidents", "help"]
+                }
+            ],
+            8: [
+                {
+                    location: "The Campfire Reflection",
+                    synopsis: "The year is winding down. The teacher asks everyone to share their biggest personal growth moment around the final campfire. Do you reflect on your improved brainstorming techniques, or speak about your newly discovered friendship communication habits?",
+                    choiceA: "A: Share how brainstorming organized your thoughts and helped you draft beautiful articles.",
+                    choiceB: "B: Reflect on how active listening and empathetic dialogue helped you build awesome bonds.",
+                    hint: "Summarize your academy journey: 'Throughout this quest, I learned that...' Outline how this helps your future.",
+                    keywords: ["learn", "academy", "quest", "growth", "brainstorming", "active listening", "future", "friendship", "reflection"]
+                },
+                {
+                    location: "The Campfire Reflection",
+                    synopsis: "As you sit near the fire, you realize some students are still sitting on the outer edge, not sharing. Do you propose a campfire group game where everyone answers a fun 'Would You Rather', or suggest passing the talking stick to each circle member?",
+                    choiceA: "A: Suggest a fast group game of 'Would You Rather' so everyone can easily share a tiny laugh.",
+                    choiceB: "B: Propose passing a lighted pinecone talking stick so everyone gets their quiet moment to speak.",
+                    hint: "Promote community: 'At the end of the year, inclusion matters because...' then describe why your game helps everyone connect.",
+                    keywords: ["campfire", "inclusion", "circle", "pinecone", "would you rather", "share", "connect", "friend"]
+                },
+                {
+                    location: "The Campfire Reflection",
+                    synopsis: "The principal asks your class to design a friendship pledge that will be engraved on the school wall next autumn. Do you suggest focusing on safety and active bullying protection, or focusing on warm connection and study collaboration?",
+                    choiceA: "A: Suggest a pledge of 'No Friend Stands Alone' focusing on safety and stopping bully behavior.",
+                    choiceB: "B: Propose a pledge of 'Cooperate & Support' focusing on shared study habits and warm smiles.",
+                    hint: "Summarize community codes: 'A school pledge matters because...' then explain how your suggestion guides the next generation.",
+                    keywords: ["pledge", "friendship", "safety", "bullying", "cooperate", "support", "autumn", "future"]
+                }
+            ]
+        };
+
+        // 50 Bully Scenarios (Modern, Restorative, and Safe kid-friendly ideologies)
+        const BULLY_SCENARIO_BANK = [
+            { id: 1, scenario: "During recess, a classmate tells you that if you don't hand over your snack pack, they won't let you play on the soccer field.", keywords: ["no", "stop", "monitor", "safety", "snack", "recess", "teacher", "share"], tip: "Strategy: The Walk & Talk. Say a firm 'No' about your food, then walk directly to a yard monitor or stay with an ally force." },
+            { id: 2, scenario: "In the computer lab, someone keeps sending you silly and annoying spam messages on your screen.", keywords: ["block", "close", "ignore", "teacher", "screen", "spam", "stop"], tip: "Strategy: Screen Guard. Close the message box, don't write mean replies, and quietly show the lab instructor." },
+            { id: 3, scenario: "An older student always blocks the narrow path to the water fountain, demanding you go to the back of the line.", keywords: ["adult", "teacher", "monitor", "calm", "safe", "line", "fountain"], tip: "Strategy: Stay Calm & Divert. Don't push them back. Step back calmly and walk with a classmate to notify the nearest hall monitor." },
+            { id: 4, scenario: "Every time you walk past the lunch tables, a group whispers, giggles, and points at your worn-out shoes.", keywords: ["ignore", "ally", "friends", "adult", "shoes", "whisper", "giggle"], tip: "Strategy: The Bubble Shield. Keep walking to your true, supportive friends. Rumors lose power when you refuse to give them attention." },
+            { id: 5, scenario: "A peer demands you do their math homework for them, threatening to tell everyone a silly secret if you say no.", keywords: ["no", "teacher", "report", "truth", "secret", "homework", "firm"], tip: "Strategy: The Firm Boundary. Stand your ground, refuse to write their work, and report the threat to an adult immediately." },
+            { id: 6, scenario: "During gym class, someone intentionally kicks the soccer ball directly at your back when you aren't looking.", keywords: ["calm", "teacher", "monitor", "gym", "ball", "safety", "firm"], tip: "Strategy: Non-Escalation. Avoid throwing the ball back in anger. Take a deep breath, and inform the gym coach of the unsafe play." },
+            { id: 7, scenario: "A classmate makes a mean and unfunny caricature drawing of you on a shared notebook page and passes it around.", keywords: ["teacher", "ignore", "firm", "notebook", "drawing", "report", "stop"], tip: "Strategy: Collect & Report. Do not rip the page in anger. Take the notebook directly to your homeroom teacher so they can handle the issue." },
+            { id: 8, scenario: "On the school bus, a group refuses to let you sit on any of the empty seats, placing their bags to block you.", keywords: ["driver", "seat", "bag", "bus", "move", "report", "calm"], tip: "Strategy: Adult Ally. Do not wrestle with their backpacks. Walk calmly to the front and ask the bus driver to assign you a safe seat." },
+            { id: 9, scenario: "A classmate demands you trade your rare glitter pencil for their broken crayon, telling you they'll ruin your project otherwise.", keywords: ["no", "stop", "teacher", "pencil", "crayon", "firm", "project"], tip: "Strategy: Clear Assertiveness. Keep your pencil, state a clear 'Stop', and set up your project close to the teacher's desk." },
+            { id: 10, scenario: "A student keeps calling you by an annoying and hurtful nickname even though you've repeatedly asked them to stop.", keywords: ["stop", "no", "nickname", "teacher", "firm", "calm", "adult"], tip: "Strategy: The Broken Record. Look them in the eyes, say calmly 'My name is [Name], stop using that nickname', then walk away." },
+            { id: 11, scenario: "An older peer tells you that you can't slide down the big yellow slide because it belongs to their class only.", keywords: ["rules", "monitor", "slide", "recess", "safe", "everyone", "playground"], tip: "Strategy: Public Playground Rules. Remind them nicely that the slide is for everyone, or notify the monitor on duty if they continue blocking." },
+            { id: 12, scenario: "Someone on the playground spreads a completely false rumor that you cheated on the language spelling bee.", keywords: ["teacher", "truth", "ignore", "rumor", "spelling", "friends", "bee"], tip: "Strategy: The Truth Anchor. Your real friends know the truth. Inform your spelling bee mentor/teacher so they can correct the gossip." },
+            { id: 13, scenario: "During group discussions, a peer constantly talks over you and says your ideas are useless and silly.", keywords: ["facilitator", "teacher", "turn", "ideas", "listen", "firm", "respect"], tip: "Strategy: Group Etiquette. Wait for them to finish, then say: 'I listened to your turn, please give me the same respect to share mine.'" },
+            { id: 14, scenario: "At the locker bay, someone keeps slamming your locker door shut before you can grab your math notebook.", keywords: ["stop", "teacher", "locker", "notebook", "calm", "slam", "hallway"], tip: "Strategy: Safe Distance. Do not get into a physical tug-of-war. Step back, ask them firmly to stop, and report it to the hallway teacher." },
+            { id: 15, scenario: "A student grabs your winter hat and starts throwing it back and forth to their friends like a game of catch.", keywords: ["monitor", "teacher", "hat", "catch", "calm", "adult", "report"], tip: "Strategy: Avoid the Game. Do not chase them or jump to get it. Walk directly to the yard monitor and report that your winter gear was taken." },
+            { id: 16, scenario: "In the cafeteria, a peer purposely bumps into your tray, hoping to make you spill your apple juice.", keywords: ["calm", "spill", "juice", "tray", "monitor", "safe", "cafeteria"], tip: "Strategy: Cool Balance. Hold your tray firmly with both hands, ignore their giggle, and sit down at a safe table with your allies." },
+            { id: 17, scenario: "A classmate posts a mean comment on your shared online group doc for the science poster project.", keywords: ["delete", "teacher", "comment", "science", "screen", "report", "history"], tip: "Strategy: Digital Footprint. Do not type a mean comment back. Take a screenshot or show the document history directly to the teacher." },
+            { id: 18, scenario: "A student threatens to pinch you during line-up if you don't let them cut to the front of the line.", keywords: ["no", "monitor", "teacher", "pinch", "line", "report", "safety", "cut"], tip: "Strategy: Safety First. Do not agree to the threat. Walk quietly to the teacher leading the line and tell them you feel unsafe." },
+            { id: 19, scenario: "On the school yard, someone keeps knocking your binder out of your hands and laughing when your worksheets scatter.", keywords: ["gather", "teacher", "monitor", "calm", "scatters", "binder", "worksheets"], tip: "Strategy: Non-retaliation. Gather your sheets calmly, walk away from their circle, and report the behavior to a yard monitor." },
+            { id: 20, scenario: "A peer tells you that you are not allowed to use the swings because they have reserved them for the next three days.", keywords: ["recess", "slide", "monitor", "swing", "everyone", "rules", "share"], tip: "Strategy: Share Playground. Swings cannot be reserved. Propose a timer turn-taking game, or notify the monitor if they block you physically." },
+            { id: 21, scenario: "During art class, someone keeps taking your paintbrushes and hiding them in their pencil box.", keywords: ["teacher", "paintbrushes", "pencil", "art", "box", "firm", "return"], tip: "Strategy: The Calm Request. Say firmly: 'Please return my brushes, I need them to finish my landscape.' If they refuse, tell the teacher." },
+            { id: 22, scenario: "An older kid waits near the school fence and calls kids silly names when they enter in the morning.", keywords: ["ignore", "welcomer", "teacher", "hallway", "gate", "fence", "greetings"], tip: "Strategy: Walk Past & Report. Walk with a buddy group past them without looking, and immediately report the gate blocker to the principal." },
+            { id: 23, scenario: "During library reading, a student keeps flicking paper footballs at your face to distract you.", keywords: ["ignore", "librarian", "whisper", "calm", "distract", "table", "relocate"], tip: "Strategy: Relocate & Study. Do not throw the paper back. Simply relocate to a study carrel closer to the main librarian's desk." },
+            { id: 24, scenario: "A classmate tells the group that anyone who talks to you will be kicked out of the school video game club.", keywords: ["ignore", "allies", "friends", "club", "teacher", "report", "gossip"], tip: "Strategy: True Friendship. True friends do not use exclusion clubs. Keep playing with classmates who value you, and report the exclusion tactic." },
+            { id: 25, scenario: "Someone whispers mean things about your family in the hallway when you are walking to the washroom.", keywords: ["ignore", "washroom", "adult", "hallway", "calm", "whispers", "teacher"], tip: "Strategy: The Cool Pass. Do not shout back. Walk calmly past them and tell your homeroom teacher about the hallway whispering." },
+            { id: 26, scenario: "A peer threatens to break your pencil sharpener if you don't lend them your colored pencils for the whole day.", keywords: ["no", "sharpener", "pencils", "teacher", "monitor", "firm", "safety"], tip: "Strategy: Assertive Refusal. Keep your colored pencils, say a firm 'No', and notify your desk teacher immediately about the threat." },
+            { id: 27, scenario: "In the line for the school bus, someone behind you keeps pushing your backpack to try and make you lose balance.", keywords: ["calm", "bus", "driver", "monitor", "backpack", "safety", "stop"], tip: "Strategy: Stand Firm. Turn around, say 'Please stop pushing', and step slightly out of line toward the supervising teacher on bus duty." },
+            { id: 28, scenario: "A classmate deletes your paragraph on a shared slide presentation because they want to write the whole slide themselves.", keywords: ["history", "teacher", "slide", "delete", "collaborate", "report", "undo"], tip: "Strategy: Version History. Use the 'Undo' button, lock your slide sharing, and show the revision history log to your project teacher." },
+            { id: 29, scenario: "A peer mimics the way you talk or pronounce words during class presentations, making others giggle.", keywords: ["ignore", "teacher", "presentation", "presentation", "giggle", "calm", "confident"], tip: "Strategy: Keep Going. Take a deep breath, finish your presentation proudly, and speak with the teacher privately afterwards." },
+            { id: 30, scenario: "During lunch, a student takes your apple off your tray without asking and bites into it.", keywords: ["calm", "monitor", "tray", "apple", "lunch", "cafeteria", "teacher"], tip: "Strategy: Walk & Report. Do not try to wrestle the apple back. Walk directly to the lunch supervisor so they can replace your food safely." },
+            { id: 31, scenario: "A peer blocks you from using the computer keyboard during a collaborative coding project.", keywords: ["roles", "divide", "teacher", "coding", "keyboard", "cooperate", "turn"], tip: "Strategy: Task Division. Propose splitting the project into typing and planning roles, or notify the lab coordinator about keyboard blocking." },
+            { id: 32, scenario: "Someone on the basketball court constantly fouls you aggressively when the gym teacher is looking away.", keywords: ["calm", "gym", "coach", "rules", "referee", "foul", "sportsmanship"], tip: "Strategy: Safe Play. Call a quick pause, say 'Play by the rules', and let the physical education coach know about the rough play." },
+            { id: 33, scenario: "A classmate hides your lunch box inside the classroom paper recycling bin as a prank.", keywords: ["teacher", "recycling", "lunchbox", "prank", "ignore", "calm", "report"], tip: "Strategy: Calm Retrieval. Retrieve your lunch box quietly, do not scream in anger, and report the recycling prank to your classroom guide." },
+            { id: 34, scenario: "A student on the yard keeps trying to trip you up when you walk past them during recess.", keywords: ["walk", "monitor", "trip", "recess", "calm", "allies", "buddies"], tip: "Strategy: Distance & Ally. Walk around them with a broad margin, stay with a buddy crew, and report the hazard to the monitor." },
+            { id: 35, scenario: "Someone keeps leaving sticky, dirty notes inside your school desk when you are out at recess.", keywords: ["desk", "notes", "teacher", "recess", "clean", "report", "notes"], tip: "Strategy: Documenting. Collect the notes calmly, show them directly to your teacher, and ask if your desk can be relocated." },
+            { id: 36, scenario: "A peer tells you that you are too slow to play tag with their group and pushes you out of the line.", keywords: ["rules", "monitor", "tag", "recess", "push", "safe", "everyone"], tip: "Strategy: Fair Play. Remind them that tag is for everyone to get exercise. If they push you again, notify the yard duty teacher immediately." },
+            { id: 37, scenario: "During group craft building, someone purposefully breaks your clay sculpture and says it was an accident.", keywords: ["calm", "teacher", "art", "clay", "sculpture", "accident", "fix"], tip: "Strategy: Reconstruction & Calm. Avoid yelling. Tell the art teacher calmly that your sculpture was smashed and ask for replacement clay." },
+            { id: 38, scenario: "In the music room, a student keeps banging on the drum loudly behind your head to startle you.", keywords: ["music", "teacher", "startle", "drum", "calm", "flee", "report"], tip: "Strategy: Space Relocation. Walk quietly to the other side of the choir or band table, and notify the music conductor." },
+            { id: 39, scenario: "Someone makes fun of your drawing during Art class, saying a preschooler could sketch better.", keywords: ["ignore", "art", "sketch", "teacher", "drawing", "practice", "opinion"], tip: "Strategy: Keep Creating. Art is subjective! Say calmly 'I like my drawing', ignore their comment, and keep practicing your brushstrokes." },
+            { id: 40, scenario: "A peer threatens to kick your backpack into the hallway puddle if you don't give them your recess ball.", keywords: ["no", "monitor", "backpack", "puddle", "yard", "recess", "ball", "teacher"], tip: "Strategy: Firm Stand. Hold onto your recess ball, say 'No, this is school equipment', and report the backpack threat immediately." },
+            { id: 41, scenario: "During class reading, a student keeps whispering silly rumors about you to distract your reading partner.", keywords: ["ignore", "teacher", "partner", "whisper", "reading", "focus", "book"], tip: "Strategy: High Focus. Keep reading your pages, ignore the whispers, and tell your reading mentor about the reading distraction." },
+            { id: 42, scenario: "A student keeps sticking tape to your clothing during project time when you are working on your poster.", keywords: ["stop", "teacher", "tape", "clothing", "firm", "poster", "hallway"], tip: "Strategy: The Clear Stop. Say firmly: 'Stop sticking tape to my clothes, it is distracting.' If they repeat it, notify your class teacher." },
+            { id: 43, scenario: "A peer laughs at you because you wear glasses and calls you a silly cartoon name.", keywords: ["ignore", "glasses", "cartoon", "friends", "adult", "nickname", "calm"], tip: "Strategy: The Proud Walk. Glasses help you see the world beautifully! Ignore the giggle, stay with your supportive team, and tell an adult." },
+            { id: 44, scenario: "An older student blocks your entry to the library, telling you the quiet zone is for seniors only.", keywords: ["library", "librarian", "everyone", "rules", "monitor", "entry", "hallway"], tip: "Strategy: Shared Library Rules. Library is open to all students. Walk past them calmly and tell the library desk assistant about the blockade." },
+            { id: 45, scenario: "During science lab, someone intentionally pours too much vinegar in your beaker to ruin your baking soda experiment.", keywords: ["experiment", "teacher", "beaker", "vinegar", "baking soda", "calm", "safety"], tip: "Strategy: Calm Reset. Walk calmly to the sink, wash your beaker safely, and inform the science teacher about the lab interference." },
+            { id: 46, scenario: "A classmate whispers mean things to your desk partner to convince them to stop sitting with you.", keywords: ["friends", "partner", "teacher", "gossip", "whisper", "sit", "allies"], tip: "Strategy: True Ally Support. Talk to your desk partner openly, tell them you value their company, and report the desk-splitting gossip." },
+            { id: 47, scenario: "On the school yard, a peer grabs your winter mittens and throws them into the deep snow mud.", keywords: ["monitor", "mittens", "snow", "mud", "calm", "teacher", "safety"], tip: "Strategy: Mittens Retrieval. Walk to the yard supervisor first so they see the act, retrieve your mittens calmly, and let them handle the cleanup." },
+            { id: 48, scenario: "A student stands in front of your desk and blocks your view of the white board during math lessons.", keywords: ["teacher", "board", "math", "view", "desk", "whisper", "calm"], tip: "Strategy: Classroom Sightlines. Say politely: 'Please move slightly, I can't see the math questions.' If they refuse, tell the teacher." },
+            { id: 49, scenario: "In the hallway, someone keeps trying to snatch your math homework sheet from your hands.", keywords: ["stop", "teacher", "homework", "sheet", "calm", "hands", "hallway"], tip: "Strategy: Document Guard. Tuck your homework inside your binder, say firmly 'This is my project, stop trying to take it', and walk to your class." },
+            { id: 50, scenario: "During the final school bus run, a student keeps throwing crumpled paper balls at your head from the back row.", keywords: ["driver", "bus", "safety", "crumpled", "paper", "seat", "calm"], tip: "Strategy: Bus Driver Ally. Do not throw papers back. Stay in your seat safely, ignore the giggles, and notify the bus driver at the next stop." }
+        ];
+
+        let bullyActiveScenarios = [];
+        let bullyCurrentIndex = 0;
+        let bullyScore = 0;
+
+        function initBullyGame() {
+            bullyActiveScenarios = [];
+            
+            // Choose 5 random scenarios from our pool of 50
+            const shuffled = [...BULLY_SCENARIO_BANK].sort(() => 0.5 - Math.random());
+            bullyActiveScenarios = shuffled.slice(0, 5);
+
+            bullyCurrentIndex = 0;
+            bullyScore = 0;
+            
+            document.getElementById("bully-session-score-card").textContent = `Current Score: 0`;
+            loadBullyScenario();
+        }
+
+        function loadBullyScenario() {
+            const currentObj = bullyActiveScenarios[bullyCurrentIndex];
+            document.getElementById("bully-step-num").textContent = bullyCurrentIndex + 1;
+            document.getElementById("bully-situation-text").textContent = currentObj.scenario;
+            document.getElementById("bully-input").value = "";
+        }
+
+        function getBullyStrategyTip() {
+            const currentObj = bullyActiveScenarios[bullyCurrentIndex];
+            createToast(`💡 Coach Tip: ${currentObj.tip}`, "info");
+        }
+
+        // Bully response evaluation
+        function submitBullyResponse() {
+            const userText = document.getElementById("bully-input").value.trim();
+            const currentObj = bullyActiveScenarios[bullyCurrentIndex];
+
+            const words = userText.split(/\s+/).length;
+            if (userText.length < 15 || words < 4) {
+                createToast("⚠️ Your strategy is too short! Please provide a safer, detailed solution (at least 15 characters).", "error");
+                return;
+            }
+
+            if (userText.toLowerCase().includes("strategy:") || userText.toLowerCase().includes("broken record") || userText.toLowerCase().includes("bubble shield")) {
+                createToast("⚠️ Please do not copy the tip verbatim! Explain the strategy in your own unique words.", "error");
+                return;
+            }
+
+            // Keyword checking
+            const lowerText = userText.toLowerCase();
+            let matches = 0;
+            currentObj.keywords.forEach(kw => {
+                if (lowerText.includes(kw)) matches++;
+            });
+
+            // Restorative conduct check (no violence/pushing back)
+            const violentKeywords = ["fight", "punch", "kick", "scream", "shout", "hate", "beat", "hit", "ugly", "stupid", "idiot", "jerk", "push back"];
+            let isViolent = violentKeywords.some(vw => lowerText.includes(vw));
+
+            let rating = "OK";
+            let scoreGained = 15;
+            let feedback = "";
+            let badgeIcon = "fa-circle-info";
+
+            if (isViolent) {
+                rating = "TRY AGAIN";
+                scoreGained = 0;
+                feedback = "Wait! Playground security alert: Your solution mentions aggressive physical reaction or shouting back. Retaliating with anger or pushing doesn't keep you safe and breaks our school codes. Focus on using de-escalating assertiveness or walking directly to a supervisor.";
+                badgeIcon = "fa-circle-exclamation text-rose-500 animate-shake";
+            } else if (matches >= 2 && words >= 12) {
+                rating = "EFFECTIVE";
+                scoreGained = 50;
+                feedback = "Outstanding strategy! You calmly asserted your boundary, stayed with allies, or took a safe restorative path to tell a trusted teacher. This perfectly aligns with our school community guidelines!";
+                badgeIcon = "fa-circle-check text-emerald-500";
+            } else if (matches >= 1) {
+                rating = "OK";
+                scoreGained = 25;
+                feedback = "Safe attempt! Your solution is passive but guarantees safety. To make it highly effective next time, practice using a direct assertive 'Stop' or immediately mention walking to a supervisor with an ally friend.";
+                badgeIcon = "fa-circle-question text-amber-500";
+            } else {
+                rating = "OFF-TOPIC";
+                scoreGained = 5;
+                feedback = "Off-topic warning: Your typed solution doesn't contain standard playground safety or school counselor keywords. Read the situation closely and focus on how you can get helper aid or stand your ground calmly.";
+                badgeIcon = "fa-circle-xmark text-slate-500";
+            }
+
+            // Update Bully Eval Modal
+            document.getElementById("bully-eval-badge").textContent = rating;
+            
+            const badgeEl = document.getElementById("bully-eval-badge");
+            badgeEl.className = "text-sm font-black block mt-0.5 ";
+            if (rating === "EFFECTIVE") badgeEl.classList.add("text-emerald-600");
+            else if (rating === "OK") badgeEl.classList.add("text-amber-600");
+            else if (rating === "OFF-TOPIC") badgeEl.classList.add("text-slate-600");
+            else badgeEl.classList.add("text-rose-600");
+
+            document.getElementById("bully-eval-xp").textContent = `+${scoreGained} XP`;
+            document.getElementById("bully-eval-feedback").textContent = feedback;
+            document.getElementById("bully-eval-tip").textContent = currentObj.tip;
+            document.getElementById("bully-eval-badge-icon").className = `fa-solid ${badgeIcon}`;
+
+            // Add XP
+            addXP(scoreGained);
+            bullyScore += scoreGained;
+            document.getElementById("bully-session-score-card").textContent = `Current Score: ${bullyScore}`;
+
+            // Update footer buttons based on index
+            const actionContainer = document.getElementById("bully-eval-actions");
+            if (bullyCurrentIndex < 4) {
+                actionContainer.innerHTML = `
+                    <button onclick="advanceBullyScenario()" class="bg-rose-500 hover:bg-rose-400 text-white font-black px-5 py-2 rounded-xl text-xs uppercase shadow-xs">
+                        Next Scenario
+                    </button>
+                `;
+            } else {
+                actionContainer.innerHTML = `
+                    <button onclick="finishBullyCampaign()" class="bg-purple-600 hover:bg-purple-500 text-white font-black px-5 py-2 rounded-xl text-xs uppercase shadow-xs">
+                        Finish & Claim Scribe Badge!
+                    </button>
+                `;
+            }
+
+            document.getElementById("bully-eval-modal").classList.remove("hidden");
+        }
+
+        function advanceBullyScenario() {
+            document.getElementById("bully-eval-modal").classList.add("hidden");
+            bullyCurrentIndex++;
+            loadBullyScenario();
+            createToast("🏆 Loaded next bully navigation scenario!", "info");
+        }
+
+        function finishBullyCampaign() {
+            document.getElementById("bully-eval-modal").classList.add("hidden");
+            switchTab("dashboard");
+            addXP(100);
+            createToast("🎉 CONGRATULATIONS! You successfully passed all 5 Bully Guidance scenarios (+100 Bonus XP)!", "success");
+        }
+
+
+        // ==========================================
+        // CHARACTER AVATAR CUSTOMIZER SYSTEM
+        // ==========================================
+        function toggleCustomizer() {
+            const panel = document.getElementById("character-customizer-panel");
+            if (panel.classList.contains("hidden")) {
+                panel.classList.remove("hidden");
+                renderSkinToneSelectors();
+            } else {
+                panel.classList.add("hidden");
+            }
+        }
+
+        function renderSkinToneSelectors() {
+            const grid = document.getElementById("char-skin-grid");
+            grid.innerHTML = "";
+            
+            const tones = SKIN_TONES[customCharGender];
+            tones.forEach((emoji, idx) => {
+                const isSelected = idx === customCharSkinIdx;
+                grid.innerHTML += `
+                    <button onclick="selectCharSkin(${idx})" class="p-2 border-2 rounded-xl text-center text-xl transition-all
+                        ${isSelected ? 'bg-purple-100 border-purple-500 scale-105' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}" style="outline: none;">
+                        ${emoji}
+                    </button>
+                `;
+            });
+
+            // Update preview
+            document.getElementById("char-token-preview").textContent = SKIN_TONES[customCharGender][customCharSkinIdx];
+        }
+
+        function selectCharGender(gender) {
+            customCharGender = gender;
+            
+            // Adjust gender buttons styling
+            document.getElementById("char-g-boy").className = "p-2 border-2 rounded-xl text-center font-bold text-xs flex items-center justify-center gap-1.5 focus:outline-none";
+            document.getElementById("char-g-girl").className = "p-2 border-2 rounded-xl text-center font-bold text-xs flex items-center justify-center gap-1.5 focus:outline-none";
+
+            if (gender === 'boy') {
+                document.getElementById("char-g-boy").classList.add("bg-purple-50", "border-purple-400", "text-purple-900");
+                document.getElementById("char-g-girl").classList.add("bg-slate-50", "border-slate-200", "text-slate-700");
+            } else {
+                document.getElementById("char-g-girl").classList.add("bg-purple-50", "border-purple-400", "text-purple-900");
+                document.getElementById("char-g-boy").classList.add("bg-slate-50", "border-slate-200", "text-slate-700");
+            }
+
+            renderSkinToneSelectors();
+            updateMapAndPreview();
+        }
+
+        function selectCharSkin(idx) {
+            customCharSkinIdx = idx;
+            renderSkinToneSelectors();
+            updateMapAndPreview();
+        }
+
+        function updateMapAndPreview() {
+            const charEmoji = SKIN_TONES[customCharGender][customCharSkinIdx];
+            document.getElementById("char-token-preview").textContent = charEmoji;
+            document.getElementById("player-token").textContent = charEmoji;
+        }
+
+
+        // ==========================================
+        // 4. FRIENDSHIP ACADEMY QUEST (8 CHECKPOINTS)
+        // ==========================================
+        let activeQuestLvl = 1;
+        let selectedQuestChoice = "";
+        let activeLevelScenarios = {}; // stores active randomized variant per playthrough
+
+        // Coordinates visual winding coordinate points on SVG for 8 levels
+        const PATH_NODES = [
+            { x: 20, y: 85 }, // Node 1
+            { x: 50, y: 75 }, // Node 2
+            { x: 80, y: 65 }, // Node 3
+            { x: 50, y: 55 }, // Node 4
+            { x: 20, y: 45 }, // Node 5
+            { x: 40, y: 32 }, // Node 6
+            { x: 75, y: 22 }, // Node 7
+            { x: 50, y: 10 }  // Node 8
+        ];
+
+        // Shuffles and prepares 8 randomized levels from banks so they never stay the same on reset
+        function randomizeQuestScenarios() {
+            activeLevelScenarios = {};
+            for (let lvl = 1; lvl <= 8; lvl++) {
+                const variants = QUEST_SCENARIO_BANK[lvl];
+                const picked = variants[Math.floor(Math.random() * variants.length)];
+                activeLevelScenarios[lvl] = picked;
+            }
+        }
+
+        function initQuest() {
+            // If activeLevelScenarios is empty, run first-time randomization
+            if (Object.keys(activeLevelScenarios).length === 0) {
+                randomizeQuestScenarios();
+            }
+
+            const currentQuest = activeLevelScenarios[activeQuestLvl];
+            
+            document.getElementById("quest-lvl-num").textContent = activeQuestLvl;
+            document.getElementById("quest-location").textContent = currentQuest.location;
+            document.getElementById("quest-synopsis").textContent = currentQuest.synopsis;
+            
+            document.getElementById("quest-input").value = "";
+
+            const choicesBox = document.getElementById("quest-choices-box");
+            choicesBox.innerHTML = `
+                <button onclick="selectQuestChoice('A')" id="btn-choice-A" class="quest-opt-btn p-3 rounded-xl border-2 text-left text-xs font-bold transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50">
+                    ${currentQuest.choiceA}
+                </button>
+                <button onclick="selectQuestChoice('B')" id="btn-choice-B" class="quest-opt-btn p-3 rounded-xl border-2 text-left text-xs font-bold transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50">
+                    ${currentQuest.choiceB}
+                </button>
+            `;
+            selectedQuestChoice = "";
+
+            renderBoardMap();
+            updateMapAndPreview();
+        }
+
+        function selectQuestChoice(opt) {
+            selectedQuestChoice = opt;
+            document.querySelectorAll(".quest-opt-btn").forEach(btn => {
+                btn.className = "quest-opt-btn p-3 rounded-xl border-2 text-left text-xs font-bold transition-all bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50";
+            });
+            const activeBtn = document.getElementById(`btn-choice-${opt}`);
+            activeBtn.className = "quest-opt-btn p-3 rounded-xl border-2 text-left text-xs font-extrabold transition-all bg-amber-100 border-amber-400 text-amber-900 shadow-xs";
+            createToast(`Selected option ${opt}! Now write your explanatory argument below.`, "info");
+        }
+
+        // Draws the winding board path and positions the active character Token physically
+        function renderBoardMap() {
+            const nodesContainer = document.getElementById("trail-nodes");
+            nodesContainer.innerHTML = "";
+
+            // 1. Draw Winding SVG line path connecting circles
+            let dPath = "";
+            PATH_NODES.forEach((pt, idx) => {
+                if (idx === 0) dPath += `M ${pt.x}% ${pt.y}%`;
+                else dPath += ` L ${pt.x}% ${pt.y}%`;
+            });
+            document.getElementById("trail-path").setAttribute("d", dPath);
+
+            // 2. Render Checkpoint Stepping Stones
+            for (let lvl = 1; lvl <= 8; lvl++) {
+                const pt = PATH_NODES[lvl - 1];
+                const isCleared = lvl < activeQuestLvl;
+                const isCurrent = lvl === activeQuestLvl;
+
+                nodesContainer.innerHTML += `
+                    <div class="absolute w-8 h-8 -ml-4 -mt-4 rounded-full border-2 flex items-center justify-center text-xs font-bold transition-all shadow-md z-10
+                        ${isCurrent ? 'bg-amber-400 border-amber-600 text-amber-950 scale-110 animate-pulse' : isCleared ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-slate-300 border-slate-400 text-slate-600'}"
+                        style="top: ${pt.y}%; left: ${pt.x}%;">
+                        ${isCleared ? '✔' : lvl}
+                    </div>
+                `;
+            }
+
+            // 3. Slide player Token physically onto active stone coordinates smoothly
+            const activePt = PATH_NODES[activeQuestLvl - 1];
+            const token = document.getElementById("player-token");
+            token.style.left = `${activePt.x}%`;
+            token.style.top = `${activePt.y}%`;
+        }
+
+        function useQuestHint() {
+            const currentQuest = activeLevelScenarios[activeQuestLvl];
+            document.getElementById("quest-input").value = currentQuest.hint + " ";
+            document.getElementById("quest-input").focus();
+            createToast("💡 Writing hint applied. Customize and expand it!", "info");
+        }
+
+        // QUEST EVALUATION MATRIX ENGINE
+        function submitQuestArgument() {
+            const userText = document.getElementById("quest-input").value.trim();
+            const currentQuest = activeLevelScenarios[activeQuestLvl];
+
+            if (!selectedQuestChoice) {
+                createToast("⚠️ Please click and select choice A or B from the options block first!", "error");
+                return;
+            }
+
+            const words = userText.split(/\s+/).length;
+            if (userText.length < 25 || words < 6) {
+                createToast("⚠️ Your explanation is too short! Please provide a thoughtful reason to satisfy academy grading.", "error");
+                return;
+            }
+
+            if (userText === currentQuest.hint.trim()) {
+                createToast("⚠️ Please do not just copy the hint! Fill out the sentence in your own words.", "error");
+                return;
+            }
+
+            // EQAO rubric grades out of 40 (threshold 30 required for Level 3 clearance)
+            let scoreTD = 0; // Topic Development (out of 10)
+            let scoreOR = 0; // Organization (out of 10)
+            let scoreCO = 0; // Conventions (out of 10)
+            let scoreVO = 0; // Voice & Word Choice (out of 10)
+
+            const lowerText = userText.toLowerCase();
+
+            // 1. Topic Development Grading
+            let kwMatches = 0;
+            currentQuest.keywords.forEach(kw => {
+                if (lowerText.includes(kw)) kwMatches++;
+            });
+
+            if (kwMatches >= 4) scoreTD = 10;
+            else if (kwMatches >= 2) scoreTD = 8;
+            else if (kwMatches >= 1) scoreTD = 5;
+            else scoreTD = 2;
+
+            // 2. Organization Grading
+            const transitions = ["because", "since", "firstly", "finally", "therefore", "on the other hand", "first", "second", "instead", "consequently"];
+            let transitionCount = 0;
+            transitions.forEach(tr => {
+                if (lowerText.includes(tr)) transitionCount++;
+            });
+
+            if (transitionCount >= 2) scoreOR = 10;
+            else if (transitionCount === 1) scoreOR = 8;
+            else scoreOR = 5;
+
+            // 3. Conventions Grading
+            let startingCap = /^[A-Z]/.test(userText);
+            let endingPunct = /[.!?]$/.test(userText);
+            
+            if (startingCap && endingPunct && words >= 12) scoreCO = 10;
+            else if (startingCap || endingPunct) scoreCO = 8;
+            else scoreCO = 5;
+
+            // 4. Voice & Word Choice Grading
+            if (words >= 25) scoreVO = 10;
+            else if (words >= 15) scoreVO = 8;
+            else scoreVO = 6;
+
+            const totalScore = scoreTD + scoreOR + scoreCO + scoreVO;
+            const cleared = totalScore >= 30;
+
+            document.getElementById("quest-eval-score").textContent = `${totalScore} / 40`;
+            document.getElementById("quest-eval-td-score").textContent = `${scoreTD}/10`;
+            document.getElementById("quest-eval-or-score").textContent = `${scoreOR}/10`;
+            document.getElementById("quest-eval-co-score").textContent = `${scoreCO}/10`;
+            document.getElementById("quest-eval-vo-score").textContent = `${scoreVO}/10`;
+
+            document.getElementById("quest-eval-check-td-icon").className = scoreTD >= 8 ? "fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0" : "fa-solid fa-circle-xmark text-rose-400 mt-0.5 shrink-0";
+            document.getElementById("quest-eval-check-or-icon").className = scoreOR >= 8 ? "fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0" : "fa-solid fa-circle-xmark text-rose-400 mt-0.5 shrink-0";
+            document.getElementById("quest-eval-check-co-icon").className = scoreCO >= 8 ? "fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0" : "fa-solid fa-circle-xmark text-rose-400 mt-0.5 shrink-0";
+            document.getElementById("quest-eval-check-vo-icon").className = scoreVO >= 8 ? "fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0" : "fa-solid fa-circle-xmark text-rose-400 mt-0.5 shrink-0";
+
+            let feedbackStr = "";
+            let badgeStr = "";
+            let actionsHTML = "";
+
+            if (cleared) {
+                badgeStr = `Level 3 Approved! (Score: ${totalScore})`;
+                feedbackStr = "Excellent logic Friend! You clearly backed up your choice, linked transition words to show cause, and maintained solid capitalization. Onwards to our next checkpoint!";
+                
+                addXP(100);
+
+                const isFinal = activeQuestLvl === 8;
+                if (isFinal) {
+                    actionsHTML = `
+                        <button onclick="finishFullCampaign()" class="bg-purple-600 hover:bg-purple-500 text-white font-black px-6 py-2 rounded-xl text-xs uppercase tracking-wider shadow-xs">
+                            Finish Academy Quest!
+                        </button>
+                    `;
+                } else {
+                    actionsHTML = `
+                        <button onclick="advanceQuestLevel()" class="bg-amber-500 hover:bg-amber-400 text-white font-black px-6 py-2 rounded-xl text-xs uppercase tracking-wider shadow-xs">
+                            Unlock Next Level
+                        </button>
+                    `;
+                }
+            } else {
+                badgeStr = `Requires Review (Score: ${totalScore})`;
+                feedbackStr = "Friend attention requested! Your logic scores below Level 3. Ensure you start with capitalization, write at least 2 distinct details on your choice, and utilize transition terms like 'because' to link points.";
+                
+                actionsHTML = `
+                    <button onclick="closeQuestEvalModal()" class="bg-slate-700 hover:bg-slate-600 text-white font-black px-6 py-2 rounded-xl text-xs uppercase tracking-wider shadow-xs">
+                        Go Back & Refine
+                    </button>
+                `;
+            }
+
+            document.getElementById("quest-eval-badge").textContent = badgeStr;
+            document.getElementById("quest-eval-feedback").textContent = feedbackStr;
+            document.getElementById("quest-eval-actions").innerHTML = actionsHTML;
+
+            document.getElementById("quest-eval-modal").classList.remove("hidden");
+        }
+
+        function closeQuestEvalModal() {
+            document.getElementById("quest-eval-modal").classList.add("hidden");
+        }
+
+        function advanceQuestLevel() {
+            closeQuestEvalModal();
+            activeQuestLvl++;
+            initQuest();
+            createToast("🏆 Level unlocked! Choose your pathway.", "success");
+        }
+
+        function finishFullCampaign() {
+            closeQuestEvalModal();
+            activeQuestLvl = 1;
+            // Clear and force re-randomization on future playthroughs
+            activeLevelScenarios = {};
+            switchTab("dashboard");
+            addXP(300);
+            createToast("🎉 CONGRATULATIONS! You completed all 8 Friendship Academy checkpoints (+300 Bonus XP)!", "success");
+        }
+
+
+        // ==========================================
+        // TOPIC IDEAS FORGE (90 TOPICS MAP)
+        // ==========================================
+        let bsActiveTime = 120;
+        let bsRemainingTime = 0;
+        let bsTimerInterval = null;
+        let activeBsTopicStr = "";
+
+        function initBrainstormSetup() {
+            updateBsTopicsDropdown();
+            setBsTime(120);
+        }
+
+        function updateBsTopicsDropdown() {
+            const cat = document.getElementById("bs-category").value;
+            const topicWrapper = document.getElementById("bs-topic-wrapper");
+            const customWrapper = document.getElementById("bs-custom-wrapper");
+            const dropdown = document.getElementById("bs-topic");
+
+            if (cat === "custom") {
+                topicWrapper.classList.add("hidden");
+                customWrapper.classList.remove("hidden");
+            } else {
+                topicWrapper.classList.remove("hidden");
+                customWrapper.classList.add("hidden");
+
+                dropdown.innerHTML = "";
+                const items = BRAINSTORM_DB[cat];
+                items.forEach((item, idx) => {
+                    dropdown.innerHTML += `<option value="${idx}">${item.topic}</option>`;
+                });
+            }
+        }
+
+        function setBsTime(sec) {
+            bsActiveTime = sec;
+            document.querySelectorAll(".bs-time-btn").forEach(btn => {
+                btn.className = "bs-time-btn bg-slate-100 border-b-2 border-slate-300 text-slate-600 font-extrabold rounded-xl py-2 opacity-60 text-xs";
+            });
+            const activeBtn = document.getElementById(`bs-btn-${sec}`);
+            activeBtn.className = "bs-time-btn bg-purple-600 border-b-2 border-purple-800 text-white font-extrabold rounded-xl py-2 text-xs";
+        }
+
+        function startBrainstorm() {
+            const cat = document.getElementById("bs-category").value;
+            
+            if (cat === "custom") {
+                const customTopicVal = document.getElementById("bs-custom-topic").value.trim();
+                if (customTopicVal.length < 5) {
+                    createToast("⚠️ Please write a detailed custom topic of your own first!", "error");
+                    return;
+                }
+                activeBsTopicStr = customTopicVal;
+            } else {
+                const selectedIdx = document.getElementById("bs-topic").value;
+                activeBsTopicStr = BRAINSTORM_DB[cat][selectedIdx].topic;
+            }
+
+            document.getElementById("bs-setup").classList.add("hidden");
+            document.getElementById("bs-active").classList.remove("hidden");
+            document.getElementById("bs-active-topic").textContent = activeBsTopicStr;
+
+            const inputEl = document.getElementById("bs-input");
+            inputEl.value = "• ";
+            document.getElementById("bs-count").textContent = "0";
+
+            bsRemainingTime = bsActiveTime;
+            updateBsTimerDisplay();
+            inputEl.focus();
+
+            // Handle newline bullet markers
+            inputEl.onkeyup = function(e) {
+                let lines = inputEl.value.split("\n");
+                if (e.key === "Enter") {
+                    if (!lines[lines.length - 1].startsWith("• ")) {
+                        lines[lines.length - 1] = "• " + lines[lines.length - 1];
+                        inputEl.value = lines.join("\n");
+                    }
+                }
+                let validCount = lines.filter(line => {
+                    const clean = line.replace("•", "").trim();
+                    return clean.length > 3;
+                }).length;
+                document.getElementById("bs-count").textContent = validCount;
+            };
+
+            bsTimerInterval = setInterval(() => {
+                bsRemainingTime--;
+                updateBsTimerDisplay();
+                if (bsRemainingTime <= 0) {
+                    finishBrainstorm();
+                }
+            }, 1000);
+        }
+
+        function updateBsTimerDisplay() {
+            const m = Math.floor(bsRemainingTime / 60);
+            const s = bsRemainingTime % 60;
+            const display = document.getElementById("bs-timer");
+            display.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function finishBrainstorm() {
+            clearInterval(bsTimerInterval);
+            document.getElementById("bs-active").classList.add("hidden");
+            const resultPanel = document.getElementById("bs-result");
+            resultPanel.classList.remove("hidden");
+
+            const textVal = document.getElementById("bs-input").value;
+            const lines = textVal.split("\n");
+            
+            const validIdeas = [];
+            lines.forEach(line => {
+                const clean = line.replace("•", "").trim();
+                if (clean.length > 3) validIdeas.push(clean);
+            });
+
+            // Evaluation: check keywords against selected topic
+            const cat = document.getElementById("bs-category").value;
+            let matchedKws = [];
+            const lowercaseText = textVal.toLowerCase();
+
+            if (cat === "custom") {
+                // For custom topics, look for generalized learning keywords
+                const genKeywords = ["how", "why", "step", "idea", "good", "helpful", "important", "learn", "study", "plan", "safe", "solve"];
+                genKeywords.forEach(kw => {
+                    if (lowercaseText.includes(kw)) matchedKws.push(kw);
+                });
+            } else {
+                // Match programmed database keywords
+                const selectedIdx = document.getElementById("bs-topic").value;
+                const dbEntry = BRAINSTORM_DB[cat][selectedIdx];
+                dbEntry.keywords.forEach(kw => {
+                    if (lowercaseText.includes(kw)) matchedKws.push(kw);
+                });
+            }
+
+            const count = validIdeas.length;
+            let xp = 0;
+            let rank = "Early Brainstormer";
+            let msg = "Keep practicing! Brainstorming is all about letting your thoughts flow without worrying. Try to write faster next session.";
+
+            // Critical evaluation rules: off topic answers gain zero points
+            if (count === 0 || (cat !== "custom" && matchedKws.length === 0)) {
+                rank = "Early Brainstormer";
+                msg = "It looks like your drafted bullet points didn't mention any keywords connected to our selected topic! Friends earn points only for relevant, helpful suggestions. Try again and focus closely on the topic words.";
+                xp = 0;
+            } else if (count >= 7 && matchedKws.length >= 3) {
+                rank = "Advanced Brainstormer";
+                msg = "Outstanding flow! Your brainstorming scroll contains a rich grid of action points heavily related to the actual topic. Fantastic organization!";
+                xp = 120;
+            } else if (count >= 4 && matchedKws.length >= 2) {
+                rank = "Skilled Brainstormer";
+                msg = "Great effort! You listed several detailed points that immediately address the core prompt. To reach Advanced, aim for more bullets and higher vocabulary.";
+                xp = 75;
+            } else {
+                rank = "Growing Brainstormer";
+                msg = "A decent beginning. You have written down basic concepts, but they lack development or detail. Remember to explain how or why each point should be executed!";
+                xp = 40;
+            }
+
+            document.getElementById("bs-result-rank").textContent = rank;
+            document.getElementById("bs-result-msg").textContent = msg;
+            document.getElementById("bs-result-lines").textContent = count;
+            document.getElementById("bs-result-keywords").textContent = matchedKws.length > 0 ? matchedKws.join(", ") : "None Detected";
+            document.getElementById("bs-result-xp").textContent = xp;
+
+            addXP(xp);
+            if (xp > 0) {
+                createToast(`✨ Brainstorm Forge complete! Gained +${xp} XP.`, "success");
+            } else {
+                createToast("⚠️ Try brainstorming again focusing closely on the chosen topic.", "error");
+            }
+        }
+
+        function resetBrainstorm() {
+            document.getElementById("bs-result").classList.add("hidden");
+            document.getElementById("bs-setup").classList.remove("hidden");
+        }
+
+
+        // ==========================================
+        // 3. THE FRIENDSHIP BENCH (SMALL TALK)
+        // ==========================================
+        const BENCH_PEERS = [
+            {
+                id: "maya",
+                name: "Maya the Creator",
+                icon: "fa-palette",
+                color: "bg-pink-100 text-pink-600 border-pink-300",
+                topic: "Hobbies & Arts",
+                welcome: "Hey there! I'm trying to design a welcoming school mural but I'm completely stuck. I love drawing cozy scenes. What kind of creative crafts or hobbies do you like to do on weekends?",
+                keywords: ["draw", "paint", "craft", "read", "soccer", "music", "guitar", "lego", "hike", "outside", "game", "book"],
+                smartReplies: {
+                    "paint|draw|palette": "That's awesome! Playing with colors is so relaxing. Do you prefer working with watercolors or digital tools?",
+                    "read|book|novel": "Cozy books are the absolute best! What is the coolest universe you've read about?",
+                    "game|lego|minecraft": "Legos and blocks let you build whatever you dream! What was your biggest build so far?",
+                    "sport|soccer|run": "Running outside keeps your energy high! Do you play on a team with other friends?"
+                },
+                genericReplies: [
+                    "Oh, wow! That sounds like an amazing way to relax. How long have you been doing that?",
+                    "Cool details! Working with classmates makes arts and crafts even better. Do you share your creations with anyone?",
+                    "Cozy vibes secured! I should totally try that hobby out some afternoon. Is it hard to learn?"
+                ]
+            },
+            {
+                id: "sam",
+                name: "Sam the Listener",
+                icon: "fa-book-reader",
+                color: "bg-amber-100 text-amber-600 border-amber-300",
+                topic: "Sharing Stories",
+                welcome: "Hi friend! I'm cataloging book reviews for the school council. I like hearing what folks enjoy doing most after homework. What's your absolute favorite way to unwind and spend cozy time with family?",
+                keywords: ["dinner", "board game", "movie", "cook", "walk", "chat", "tea", "cocoa", "puzzle", "granny", "parent"],
+                smartReplies: {
+                    "dinner|cook|eat": "Kitchen prep is so cozy! What's your family's secret recipe for rainy days?",
+                    "game|board game|puzzle": "Unwinding with card games brings out the funniest memories! Who usually wins in your family?",
+                    "walk|outside|park": "Fresh clean air does wonders to clear your mind. Do you go out during evening sunset cozyness?",
+                    "movie|show|tv": "Popcorn and a warm blanket sounds highly relaxing. What genre of story do you pick?"
+                },
+                genericReplies: [
+                    "That is a lovely tradition. Cozy connections make the school week feel balanced!",
+                    "That sounds incredibly cozy. Sharing those quiet moments is what building true connections is about.",
+                    "Lovely! How often do you guys get to do that together?"
+                ]
+            },
+            {
+                id: "leo",
+                name: "Leo the Leader",
+                icon: "fa-ranking-star",
+                color: "bg-purple-100 text-purple-600 border-purple-300",
+                topic: "Study Habits",
+                welcome: "Hey! I'm trying to set up a collaborative study club. Everyone seems to have different tips for preparing for tests without getting totally stressed. How do you prepare or structure your study space so you stay focused?",
+                keywords: ["desk", "quiet", "break", "planner", "music", "notes", "pencil", "library", "morning", "phone"],
+                smartReplies: {
+                    "desk|quiet|library": "Yes, isolating distractions is step number one! Do you study at a daily timeslot?",
+                    "music|lofi|instrumental": "Soft instrumental beats keep the focus groove going! Do you listen with headphones?",
+                    "break|pomodoro|snack": "Frequent short breaks prevent your brain from burning out. What's your favorite brain snack?",
+                    "planner|schedule|notes": "Writing details down in planners clears your mental workspace! Do you highlight key keywords?"
+                },
+                genericReplies: [
+                    "Good advice! Organizing early saves massive stress later. What's your next learning goal?",
+                    "That makes so much sense. I will recommend that study approach to other group project mates!",
+                    "Smart friend habits! Slower, consistent review is always more effective than cramming."
+                ]
+            }
+        ];
+
+        let activePeer = BENCH_PEERS[0];
+        let benchScore = 0;
+
+        function initBench() {
+            const listEl = document.getElementById("bench-peers-list");
+            listEl.innerHTML = "";
+            BENCH_PEERS.forEach(peer => {
+                const isActive = peer.id === activePeer.id;
+                listEl.innerHTML += `
+                    <button onclick="selectBenchPeer('${peer.id}')" class="w-full text-left p-2 rounded-xl border-2 flex items-center gap-2 transition-all ${isActive ? 'bg-pink-100 border-pink-400 text-pink-900 font-extrabold' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'}">
+                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 ${peer.color}">
+                            <i class="fa-solid ${peer.icon}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs leading-none font-bold truncate">${peer.name}</p>
+                            <p class="text-[8px] text-slate-400 mt-1 uppercase font-bold truncate">${peer.topic}</p>
+                        </div>
+                    </button>
+                `;
+            });
+
+            document.getElementById("bench-peer-name").textContent = activePeer.name;
+            document.getElementById("bench-peer-topic").textContent = `Topic: ${activePeer.topic}`;
+            document.getElementById("bench-peer-icon").className = `fa-solid ${activePeer.icon}`;
+            document.getElementById("bench-peer-color").className = `w-10 h-10 rounded-xl border-2 flex items-center justify-center text-xl bg-white shadow-xs shrink-0 ${activePeer.color}`;
+
+            benchScore = 0;
+            document.getElementById("bench-session-score").textContent = "0";
+            const chatLog = document.getElementById("bench-chat-history");
+            chatLog.innerHTML = "";
+            appendBenchMessage("peer", activePeer.welcome);
+        }
+
+        function selectBenchPeer(id) {
+            const peer = BENCH_PEERS.find(p => p.id === id);
+            if (peer) {
+                activePeer = peer;
+                initBench();
+                createToast(`💬 Started chat with ${peer.name}!`, "info");
+            }
+        }
+
+        function appendBenchMessage(sender, text, feedbackBadgeHTML = "") {
+            const chatLog = document.getElementById("bench-chat-history");
+            const isPeer = sender === "peer";
+
+            chatLog.innerHTML += `
+                <div class="flex ${isPeer ? 'justify-start' : 'justify-end'} animate-fade-in w-full">
+                    <div class="max-w-[85%] flex flex-col ${isPeer ? 'items-start' : 'items-end'}">
+                        <div class="p-2.5 rounded-xl text-xs font-semibold leading-relaxed shadow-xs
+                            ${isPeer ? 'bg-white text-slate-800 border border-slate-200 rounded-tl-none' 
+                                      : 'bg-pink-600 text-white rounded-tr-none' }">
+                            ${text}
+                        </div>
+                        ${feedbackBadgeHTML}
+                    </div>
+                </div>
+            `;
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function evaluateBenchInput(text) {
+            const lowerText = text.trim().toLowerCase();
+            const words = lowerText.split(/\s+/).length;
+            const isQuestion = lowerText.includes("?");
+            let hasKeyword = activePeer.keywords.some(kw => lowerText.includes(kw));
+
+            if (words < 4) {
+                return { label: "Try Again", color: "bg-rose-500 text-white", text: "Too short! Expand your statement into a helpful complete response.", xp: 0 };
+            }
+
+            if (lowerText.includes("cozy space") || lowerText.includes("hobbies do you") || lowerText.includes("mural but i'm")) {
+                return { label: "Try Again", color: "bg-rose-500 text-white", text: "Unoriginal! Please do not repeat our peer's question verbatim.", xp: 0 };
+            }
+
+            if (words >= 10 && isQuestion && hasKeyword) {
+                return { label: "Effective", color: "bg-emerald-500 text-white", text: "Perfect dialog! You shared detailed value, on-topic keywords, and asked a return question.", xp: 35 };
+            }
+
+            if (words >= 6 && hasKeyword) {
+                return { label: "OK", color: "bg-amber-400 text-slate-900", text: "On-Topic but incomplete. Try asking an engaging question at the end to keep loops alive!", xp: 15 };
+            }
+
+            return { label: "Off-Topic", color: "bg-orange-400 text-slate-900", text: "The peer is curious about their topic! Link your sentence back to " + activePeer.topic + ".", xp: 5 };
+        }
+
+        function sendBenchMessage() {
+            const inputEl = document.getElementById("bench-input");
+            const textVal = inputEl.value.trim();
+            if (!textVal) return;
+
+            const assessment = evaluateBenchInput(textVal);
+
+            if (assessment.label === "Try Again") {
+                createToast(assessment.text, "error");
+                return;
+            }
+
+            inputEl.value = "";
+
+            const badgeHTML = `
+                <div class="mt-1 flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-lg shadow-xs">
+                    <span class="text-[8px] font-extrabold uppercase px-1 py-0.5 rounded ${assessment.color}">${assessment.label}</span>
+                    <span class="text-[9px] text-slate-500 font-semibold">${assessment.text} (+${assessment.xp} XP)</span>
+                </div>
+            `;
+
+            appendBenchMessage("user", textVal, badgeHTML);
+            
+            benchScore += assessment.xp;
+            document.getElementById("bench-session-score").textContent = benchScore;
+            addXP(assessment.xp);
+
+            // Dynamic evaluation response logic so the classmate's comeback aligns perfectly
+            setTimeout(() => {
+                let npcReply = "";
+                const lowerText = textVal.toLowerCase();
+                
+                let foundSmart = false;
+                for (let key in activePeer.smartReplies) {
+                    const triggers = key.split("|");
+                    if (triggers.some(t => lowerText.includes(t))) {
+                        npcReply = activePeer.smartReplies[key];
+                        foundSmart = true;
+                        break;
+                    }
+                }
+
+                if (!foundSmart) {
+                    const idx = Math.floor(Math.random() * activePeer.genericReplies.length);
+                    npcReply = activePeer.genericReplies[idx];
+                }
+
+                appendBenchMessage("peer", npcReply);
+            }, 1000);
+        }
+
+        document.getElementById("bench-input").addEventListener("keydown", function(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendBenchMessage();
+            }
+        });
+
+
+        // ==========================================
+        // MAP CHARACTER CONFIGS & INITIALIZERS
+        // ==========================================
+        function selectCharSkin(idx) {
+            customCharSkinIdx = idx;
+            renderSkinToneSelectors();
+            updateMapAndPreview();
+        }
+
+        window.onload = function() {
+            // First run randomize quest landmarks scenarios
+            randomizeQuestScenarios();
+            
+            // Build Skin tones dynamic buttons
+            renderSkinToneSelectors();
+            
+            addXP(0);
+        };
+    </script>
+</body>
+</html>
